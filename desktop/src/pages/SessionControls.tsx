@@ -23,6 +23,12 @@ const modelIcons: Record<string, string> = {
   haiku:  'auto_awesome',
 }
 
+const floatingPanelStyle = {
+  background: 'var(--color-surface-glass)',
+  backdropFilter: 'blur(20px)',
+  boxShadow: 'var(--shadow-dropdown)',
+}
+
 /* ════════════════════════════════════════════════════════════════════
    SessionControls  —  full-page component (sidebar + header + chat +
    two open dropdown panels + composer + footer)
@@ -216,12 +222,7 @@ export default function SessionControls() {
           {showPermissions && (
             <div
               className="w-80 rounded-xl border border-[var(--color-border)] overflow-hidden flex flex-col"
-              style={{
-                background: 'rgba(255, 255, 255, 0.85)',
-                backdropFilter: 'blur(20px)',
-                boxShadow:
-                  '0 4px 20px rgba(27, 28, 26, 0.04), 0 12px 40px rgba(27, 28, 26, 0.08)',
-              }}
+              style={floatingPanelStyle}
             >
               <div className="px-4 py-3 bg-surface-container-low border-b border-[var(--color-border)]">
                 <span className="text-[10px] font-bold uppercase tracking-widest text-outline">
@@ -281,12 +282,7 @@ export default function SessionControls() {
           {showModelConfig && (
             <div
               className="w-64 rounded-xl border border-[var(--color-border)] overflow-hidden flex flex-col"
-              style={{
-                background: 'rgba(255, 255, 255, 0.85)',
-                backdropFilter: 'blur(20px)',
-                boxShadow:
-                  '0 4px 20px rgba(27, 28, 26, 0.04), 0 12px 40px rgba(27, 28, 26, 0.08)',
-              }}
+              style={floatingPanelStyle}
             >
               <div className="px-4 py-3 bg-surface-container-low border-b border-[var(--color-border)]">
                 <span className="text-[10px] font-bold uppercase tracking-widest text-outline">
@@ -374,16 +370,11 @@ export default function SessionControls() {
         {/* ── The Composer (Anchor) ─────────────────────────────── */}
         <div
           className="w-full max-w-2xl p-4 rounded-xl border border-outline-variant/15 pointer-events-auto flex flex-col gap-3"
-          style={{
-            background: 'rgba(255, 255, 255, 0.85)',
-            backdropFilter: 'blur(20px)',
-            boxShadow:
-              '0 4px 20px rgba(27, 28, 26, 0.04), 0 12px 40px rgba(27, 28, 26, 0.08)',
-          }}
+          style={floatingPanelStyle}
         >
           <textarea
             className="w-full bg-transparent border-none focus:ring-0 focus:outline-none resize-none font-body text-on-surface placeholder:text-outline"
-            placeholder="Reply to Claude..."
+            placeholder="Reply to HJCode..."
             rows={2}
           />
           <div className="flex justify-between items-center">

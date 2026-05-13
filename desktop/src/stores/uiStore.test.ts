@@ -19,19 +19,28 @@ describe('uiStore theme handling', () => {
     expect(document.documentElement.style.colorScheme).toBe('light')
   })
 
-  it('cycles through light, dark, and pure white themes', async () => {
+  it('defaults to the dark theme when no stored theme exists', async () => {
+    const { initializeTheme, useUIStore } = await import('./uiStore')
+
+    expect(useUIStore.getState().theme).toBe('dark')
+    initializeTheme()
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark')
+    expect(document.documentElement.style.colorScheme).toBe('dark')
+  })
+
+  it('cycles through dark, warm classic, and pure white themes', async () => {
     const { useUIStore } = await import('./uiStore')
 
     useUIStore.getState().toggleTheme()
-    expect(useUIStore.getState().theme).toBe('dark')
-    expect(document.documentElement.style.colorScheme).toBe('dark')
+    expect(useUIStore.getState().theme).toBe('light')
+    expect(document.documentElement.style.colorScheme).toBe('light')
 
     useUIStore.getState().toggleTheme()
     expect(useUIStore.getState().theme).toBe('white')
     expect(document.documentElement.style.colorScheme).toBe('light')
 
     useUIStore.getState().toggleTheme()
-    expect(useUIStore.getState().theme).toBe('light')
-    expect(document.documentElement.style.colorScheme).toBe('light')
+    expect(useUIStore.getState().theme).toBe('dark')
+    expect(document.documentElement.style.colorScheme).toBe('dark')
   })
 })

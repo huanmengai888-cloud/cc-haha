@@ -12,6 +12,7 @@ let mermaidInitialized = false
 const MIN_PREVIEW_ZOOM = 0.5
 const MAX_PREVIEW_ZOOM = 3
 const PREVIEW_ZOOM_STEP = 0.25
+const themedDiagramCanvasClass = 'bg-[var(--color-surface-container-lowest)] [--color:var(--color-text-primary)] [&_svg]:max-w-full [&_svg]:text-[var(--color-text-primary)] [&_svg_*]:stroke-[var(--color-text-secondary)] [&_svg_text]:fill-[var(--color-text-primary)]'
 
 type SvgMetrics = {
   width: number
@@ -279,7 +280,8 @@ export function MermaidRenderer({ code }: Props) {
         {/* Diagram */}
         <div
           ref={containerRef}
-          className="flex items-center justify-center overflow-auto bg-white p-4 cursor-pointer"
+          data-testid="mermaid-diagram-canvas"
+          className={`flex items-center justify-center overflow-auto p-4 cursor-pointer ${themedDiagramCanvasClass}`}
           style={{ maxHeight: 400 }}
           onClick={handlePreview}
           dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(svg, { USE_PROFILES: { svg: true, svgFilters: true } }) }}
@@ -329,7 +331,7 @@ export function MermaidRenderer({ code }: Props) {
           <div
             ref={previewViewportRef}
             data-testid="mermaid-preview-viewport"
-            className="overflow-auto rounded-xl bg-white"
+            className={`overflow-auto rounded-xl ${themedDiagramCanvasClass}`}
             style={{
               maxHeight: '75vh',
               cursor: isDraggingPreview ? 'grabbing' : 'grab',

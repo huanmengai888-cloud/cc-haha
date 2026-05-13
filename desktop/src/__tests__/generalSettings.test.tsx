@@ -139,7 +139,7 @@ describe('Settings > General tab', () => {
 
     useSettingsStore.setState({
       locale: 'en',
-      theme: 'light',
+      theme: 'dark',
       thinkingEnabled: true,
       skipWebFetchPreflight: true,
       desktopNotificationsEnabled: true,
@@ -241,6 +241,15 @@ describe('Settings > General tab', () => {
     expect(useSettingsStore.getState().setTheme).toHaveBeenCalledWith('white')
   })
 
+  it('shows midnight black as the default selected appearance theme', () => {
+    render(<Settings />)
+
+    fireEvent.click(screen.getByText('General'))
+
+    expect(screen.getByRole('button', { name: 'Midnight Black' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Warm Classic' })).toHaveAttribute('aria-pressed', 'false')
+  })
+
   it('marks the pure white appearance theme as selected', () => {
     useSettingsStore.setState({ theme: 'white' })
     render(<Settings />)
@@ -248,7 +257,7 @@ describe('Settings > General tab', () => {
     fireEvent.click(screen.getByText('General'))
 
     expect(screen.getByRole('button', { name: 'Pure White' })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByRole('button', { name: 'Warm Classic' })).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByRole('button', { name: 'Midnight Black' })).toHaveAttribute('aria-pressed', 'false')
   })
 
   it('opens the Token usage tab from Settings navigation above Diagnostics', () => {

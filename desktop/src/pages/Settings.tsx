@@ -9,7 +9,7 @@ import { ConfirmDialog } from '../components/shared/ConfirmDialog'
 import { Input } from '../components/shared/Input'
 import { Button } from '../components/shared/Button'
 import { Dropdown } from '../components/shared/Dropdown'
-import type { PermissionMode, EffortLevel, ThemeMode, WebSearchMode } from '../types/settings'
+import { THEME_MODES, type PermissionMode, type EffortLevel, type ThemeMode, type WebSearchMode } from '../types/settings'
 import type { Locale } from '../i18n'
 import type { SavedProvider, UpdateProviderInput, ProviderTestResult, ModelMapping, ApiFormat, ProviderAuthStrategy } from '../types/provider'
 import type { ProviderPreset } from '../types/providerPreset'
@@ -1442,11 +1442,15 @@ function GeneralSettings() {
   const selectedResponseLanguageLabel =
     RESPONSE_LANGUAGES.find(({ value }) => value === responseLanguage)?.label ?? RESPONSE_LANGUAGES[0]!.label
 
-  const THEMES: Array<{ value: ThemeMode; label: string }> = [
-    { value: 'light', label: t('settings.general.appearance.light') },
-    { value: 'dark', label: t('settings.general.appearance.dark') },
-    { value: 'white', label: t('settings.general.appearance.white') },
-  ]
+  const themeLabels: Record<ThemeMode, string> = {
+    dark: t('settings.general.appearance.dark'),
+    light: t('settings.general.appearance.light'),
+    white: t('settings.general.appearance.white'),
+  }
+  const THEMES: Array<{ value: ThemeMode; label: string }> = THEME_MODES.map((value) => ({
+    value,
+    label: themeLabels[value],
+  }))
 
   const WEB_SEARCH_MODES: Array<{ value: WebSearchMode; label: string }> = [
     { value: 'auto', label: t('settings.general.webSearch.mode.auto') },

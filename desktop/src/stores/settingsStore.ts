@@ -94,7 +94,7 @@ export const useSettingsStore = create<SettingsStore>((set, get) => ({
         settingsApi.getUser(),
         loadH5AccessSettings(previousH5Access),
       ])
-      const theme = isThemeMode(userSettings.theme) ? userSettings.theme : 'light'
+      const theme = isThemeMode(userSettings.theme) ? userSettings.theme : 'dark'
       useUIStore.getState().setTheme(theme)
       set({
         permissionMode: mode,

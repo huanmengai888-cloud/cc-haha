@@ -44,5 +44,17 @@ describe('HJCode branding surfaces', () => {
   it('renders HJCode in the session controls page', () => {
     render(<SessionControls />)
     expect(screen.getByText('HJCode')).toBeInTheDocument()
+    expect(screen.getByPlaceholderText('Reply to HJCode...')).toBeInTheDocument()
+    expect(screen.queryByPlaceholderText('Reply to Claude...')).not.toBeInTheDocument()
+  })
+
+  it('uses theme glass tokens for session controls floating panels', () => {
+    const { container } = render(<SessionControls />)
+
+    const floatingPanels = Array.from(container.querySelectorAll<HTMLElement>('[style*="--color-surface-glass"]'))
+    expect(floatingPanels).toHaveLength(3)
+    for (const panel of floatingPanels) {
+      expect(panel).toHaveStyle({ background: 'var(--color-surface-glass)' })
+    }
   })
 })

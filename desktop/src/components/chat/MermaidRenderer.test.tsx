@@ -30,6 +30,7 @@ describe('MermaidRenderer', () => {
 
     const previewButton = await screen.findByRole('button', { name: /preview/i })
     expect(previewButton).toBeInTheDocument()
+    expect(screen.getByTestId('mermaid-diagram-canvas')).toHaveClass('bg-[var(--color-surface-container-lowest)]')
     expect(initializeMock).toHaveBeenCalledWith(expect.objectContaining({
       suppressErrorRendering: true,
     }))
@@ -37,6 +38,7 @@ describe('MermaidRenderer', () => {
     fireEvent.click(previewButton)
 
     await screen.findByText('Mermaid Diagram')
+    expect(screen.getByTestId('mermaid-preview-viewport')).toHaveClass('bg-[var(--color-surface-container-lowest)]')
     expect(screen.getByRole('button', { name: 'Zoom in' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Zoom out' })).toBeInTheDocument()
 

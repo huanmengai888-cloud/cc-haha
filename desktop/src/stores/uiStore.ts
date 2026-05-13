@@ -8,7 +8,7 @@ function getStoredTheme(): ThemeMode {
     const stored = localStorage.getItem(THEME_STORAGE_KEY)
     if (isThemeMode(stored)) return stored
   } catch { /* localStorage unavailable */ }
-  return 'light'
+  return 'dark'
 }
 
 export function applyTheme(theme: ThemeMode) {
@@ -85,7 +85,7 @@ export const useUIStore = create<UIStore>((set) => ({
   toggleTheme: () => {
     set((state) => {
       const currentIndex = THEME_MODES.indexOf(state.theme)
-      const next = THEME_MODES[(currentIndex + 1) % THEME_MODES.length] ?? 'light'
+      const next = THEME_MODES[(currentIndex + 1) % THEME_MODES.length] ?? 'dark'
       applyTheme(next)
       try { localStorage.setItem(THEME_STORAGE_KEY, next) } catch { /* noop */ }
       return { theme: next }

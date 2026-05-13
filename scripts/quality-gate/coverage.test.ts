@@ -112,6 +112,49 @@ describe('coverage gate helpers', () => {
     expect(failures).toEqual(['changed-lines: coverage 50% is below minimum 90%'])
   })
 
+  test('ignores changed style files without executable coverage data', () => {
+    const changedLines = parseChangedLinesFromDiff([
+      'diff --git a/desktop/src/theme/globals.css b/desktop/src/theme/globals.css',
+      '--- a/desktop/src/theme/globals.css',
+      '+++ b/desktop/src/theme/globals.css',
+      '@@ -10,0 +11,2 @@',
+      '+  --color-background: #090A0B;',
+      '+  --color-on-surface: #E8EEF2;',
+      'diff --git a/desktop/src/stores/uiStore.ts b/desktop/src/stores/uiStore.ts',
+      '--- a/desktop/src/stores/uiStore.ts',
+      '+++ b/desktop/src/stores/uiStore.ts',
+      '@@ -20,0 +21 @@',
+      '+  return "dark"',
+    ].join('\n'))
+
+    const result = evaluateChangedLineCoverage(
+      changedLines,
+      new Map([
+        ['desktop/src/stores/uiStore.ts', {
+          suiteId: 'desktop',
+          executableLines: new Set([21]),
+          coveredLines: new Set([21]),
+        }],
+      ]),
+      [{
+        id: 'desktop',
+        title: 'Desktop React',
+        includePrefixes: ['desktop/src/'],
+        excludeSuffixes: ['.css'],
+      }],
+      90,
+    )
+
+    expect(result.failures).toEqual([])
+    expect(result.files).toEqual([{
+      file: 'desktop/src/stores/uiStore.ts',
+      suiteId: 'desktop',
+      covered: 1,
+      total: 1,
+      pct: 100,
+    }])
+  })
+
   test('reports minimum threshold failures', () => {
     const failures = evaluateThresholds([
       {
