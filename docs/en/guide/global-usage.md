@@ -1,7 +1,7 @@
 # Global Usage (Run from Any Directory)
 
 
-If you want to run `claude-haha` directly from any project directory, set up one of the following. Once configured, `claude-haha` will automatically recognize your current working directory.
+If you want to run `hjcode` directly from any project directory, set up one of the following. Once configured, `hjcode` will automatically recognize your current working directory.
 
 ## macOS / Linux
 
@@ -9,10 +9,10 @@ Add to `~/.bashrc` or `~/.zshrc`:
 
 ```bash
 # Option 1: Add to PATH (recommended)
-export PATH="$HOME/path/to/claude-code-haha/bin:$PATH"
+export PATH="$HOME/path/to/hjcode/bin:$PATH"
 
 # Option 2: Alias
-alias claude-haha="$HOME/path/to/claude-code-haha/bin/claude-haha"
+alias hjcode="$HOME/path/to/hjcode/bin/hjcode"
 ```
 
 Then reload the config:
@@ -26,18 +26,18 @@ source ~/.bashrc  # or source ~/.zshrc
 Add to `~/.bashrc`:
 
 ```bash
-export PATH="$HOME/path/to/claude-code-haha/bin:$PATH"
+export PATH="$HOME/path/to/hjcode/bin:$PATH"
 ```
 
 ### Windows + WSL Toolchains
 
-If `claude-haha` runs on Windows / Git Bash but tools such as Node, Python, uv, or bun are installed inside WSL, call them through WSL explicitly:
+If `hjcode` runs on Windows / Git Bash but tools such as Node, Python, uv, or bun are installed inside WSL, call them through WSL explicitly:
 
 ```bash
 wsl -e bash -lc 'node --version && python3 --version'
 ```
 
-When cc-haha detects `wsl` / `wsl.exe`, it automatically sets `MSYS2_ARG_CONV_EXCL=*` so Git Bash does not rewrite WSL paths such as `/home/...` into `C:/Program Files/Git/home/...`.
+When hjcode detects `wsl` / `wsl.exe`, it automatically sets `MSYS2_ARG_CONV_EXCL=*` so Git Bash does not rewrite WSL paths such as `/home/...` into `C:/Program Files/Git/home/...`.
 
 To route Bash tool commands through WSL by default, set this before startup:
 
@@ -53,6 +53,6 @@ After setup, navigate to any project directory and test:
 
 ```bash
 cd ~/your-other-project
-claude-haha
+hjcode
 # Ask "What is the current directory?" — it should show ~/your-other-project
 ```

@@ -13,8 +13,28 @@ export const getClaudeConfigHomeDir = memoize(
   () => process.env.CLAUDE_CONFIG_DIR,
 )
 
+// HJCode owns its own app/config home so it does not read from ~/.claude by
+// default. Keyed off HJCODE_CONFIG_DIR for the same hot-path test behavior.
+export const getHjcodeConfigHomeDir = memoize(
+  (): string => {
+    return (
+      process.env.HJCODE_CONFIG_DIR ??
+      join(homedir(), '.hjcode')
+    ).normalize('NFC')
+  },
+  () => process.env.HJCODE_CONFIG_DIR,
+)
+
 export function getTeamsDir(): string {
   return join(getClaudeConfigHomeDir(), 'teams')
+}
+
+export function getHjcodeAppDir(): string {
+  return join(getHjcodeConfigHomeDir(), 'hjcode')
+}
+
+export function getHjcodeProjectsDir(): string {
+  return join(getHjcodeConfigHomeDir(), 'projects')
 }
 
 /**

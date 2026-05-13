@@ -7,6 +7,7 @@ import { loadStatsCache, STATS_CACHE_VERSION } from '../statsCache.js'
 
 let tmpConfigDir: string
 let originalConfigDir: string | undefined
+let originalHjcodeConfigDir: string | undefined
 
 function dateKey(offsetDays: number): string {
   const date = new Date()
@@ -97,8 +98,10 @@ function totalForDate(
 describe('activity stats token accounting', () => {
   beforeEach(async () => {
     originalConfigDir = process.env.CLAUDE_CONFIG_DIR
-    tmpConfigDir = await mkdtemp(join(tmpdir(), 'cc-haha-stats-'))
+    originalHjcodeConfigDir = process.env.HJCODE_CONFIG_DIR
+    tmpConfigDir = await mkdtemp(join(tmpdir(), 'hjcode-stats-'))
     process.env.CLAUDE_CONFIG_DIR = tmpConfigDir
+    process.env.HJCODE_CONFIG_DIR = tmpConfigDir
   })
 
   afterEach(async () => {
@@ -106,6 +109,11 @@ describe('activity stats token accounting', () => {
       delete process.env.CLAUDE_CONFIG_DIR
     } else {
       process.env.CLAUDE_CONFIG_DIR = originalConfigDir
+    }
+    if (originalHjcodeConfigDir === undefined) {
+      delete process.env.HJCODE_CONFIG_DIR
+    } else {
+      process.env.HJCODE_CONFIG_DIR = originalHjcodeConfigDir
     }
     await rm(tmpConfigDir, { recursive: true, force: true })
   })

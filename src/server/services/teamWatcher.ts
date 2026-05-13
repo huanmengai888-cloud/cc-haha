@@ -14,6 +14,7 @@ import * as path from 'path'
 import * as os from 'os'
 import { sendToSession, getActiveSessionIds } from '../ws/handler.js'
 import type { ServerMessage, TeamMemberStatus } from '../ws/events.js'
+import { getHjcodeProjectsDir } from '../../utils/envUtils.js'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────
 
@@ -207,7 +208,7 @@ export class TeamWatcher {
     const configNames = new Set(
       configMembers.map((m: Record<string, unknown>) => m.name as string),
     )
-    const projectsDir = path.join(path.dirname(teamsDir), 'projects')
+    const projectsDir = getHjcodeProjectsDir()
 
     try {
       const projectEntries = fs.readdirSync(projectsDir, { withFileTypes: true })

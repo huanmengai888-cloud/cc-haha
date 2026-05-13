@@ -11,6 +11,7 @@ import * as os from 'os'
 import * as path from 'path'
 import * as fs from 'fs/promises'
 import { ApiError, errorResponse } from '../middleware/errorHandler.js'
+import { getHjcodeProjectsDir } from '../../utils/envUtils.js'
 
 // 服务器启动时间（用于计算 uptime）
 const startedAt = Date.now()
@@ -106,7 +107,7 @@ function handleUsage(): Response {
 
 async function handleUser(): Promise<Response> {
   const configDir = getConfigDir()
-  const projects = await discoverProjects(configDir)
+  const projects = await discoverProjects()
 
   return Response.json({
     configDir,
@@ -126,11 +127,11 @@ function getVersion(): string {
 }
 
 /**
- * 扫描 configDir 下的 projects 目录，返回已知的项目路径列表。
+ * 扫描 HJCode projects 目录，返回已知的项目路径列表。
  * 如果目录不存在，返回空数组。
  */
-async function discoverProjects(configDir: string): Promise<string[]> {
-  const projectsDir = path.join(configDir, 'projects')
+async function discoverProjects(): Promise<string[]> {
+  const projectsDir = getHjcodeProjectsDir()
   try {
     const entries = await fs.readdir(projectsDir)
     return entries.filter((e) => !e.startsWith('.'))

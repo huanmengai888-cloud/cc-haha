@@ -57,7 +57,7 @@ describe('ProjectFilter', () => {
           realPath: '/Users/nanmi/workspace/myself_code/claude-code-haha',
           projectName: 'claude-code-haha',
           isGit: true,
-          repoName: 'NanmiCoder/cc-haha',
+          repoName: 'NanmiCoder/hjcode',
           branch: 'main',
           modifiedAt: '2026-04-20T10:00:00.000Z',
           sessionCount: 4,
@@ -80,17 +80,17 @@ describe('ProjectFilter', () => {
     fireEvent.click(screen.getByRole('button', { name: /All projects/i }))
 
     await waitFor(() => {
-      expect(screen.getByText('NanmiCoder/cc-haha')).toBeInTheDocument()
+      expect(screen.getByText('NanmiCoder/hjcode')).toBeInTheDocument()
       expect(screen.getByText('/Users/nanmi/workspace/myself_code/claude-code-haha')).toBeInTheDocument()
       expect(screen.getByText('NanmiCoder/OpenCutSkill')).toBeInTheDocument()
     })
 
-    fireEvent.click(screen.getByRole('button', { name: /NanmiCoder\/cc-haha/i }))
+    fireEvent.click(screen.getByRole('button', { name: /NanmiCoder\/hjcode/i }))
 
     await waitFor(() => {
       expect(useSessionStore.getState().selectedProjects).toEqual(['Users-nanmi-workspace-myself_code-claude-code-haha'])
     })
 
-    expect(screen.getAllByRole('button', { name: /NanmiCoder\/cc-haha/i })).toHaveLength(2)
+    expect(screen.getAllByRole('button', { name: /NanmiCoder\/hjcode/i })).toHaveLength(2)
   })
 })

@@ -14,15 +14,20 @@ import { TeamService } from '../services/teamService.js'
 
 let tmpDir: string
 let service: TeamService
+let originalConfigDir: string | undefined
+let originalHjcodeConfigDir: string | undefined
 
 async function setupTmpConfigDir(): Promise<string> {
   tmpDir = path.join(
     os.tmpdir(),
     `claude-teams-test-${Date.now()}-${Math.random().toString(36).slice(2)}`,
   )
+  originalConfigDir = process.env.CLAUDE_CONFIG_DIR
+  originalHjcodeConfigDir = process.env.HJCODE_CONFIG_DIR
   await fs.mkdir(path.join(tmpDir, 'teams'), { recursive: true })
   await fs.mkdir(path.join(tmpDir, 'projects'), { recursive: true })
   process.env.CLAUDE_CONFIG_DIR = tmpDir
+  process.env.HJCODE_CONFIG_DIR = tmpDir
   return tmpDir
 }
 
@@ -30,7 +35,10 @@ async function cleanupTmpDir(): Promise<void> {
   if (tmpDir) {
     await fs.rm(tmpDir, { recursive: true, force: true })
   }
-  delete process.env.CLAUDE_CONFIG_DIR
+  if (originalConfigDir === undefined) delete process.env.CLAUDE_CONFIG_DIR
+  else process.env.CLAUDE_CONFIG_DIR = originalConfigDir
+  if (originalHjcodeConfigDir === undefined) delete process.env.HJCODE_CONFIG_DIR
+  else process.env.HJCODE_CONFIG_DIR = originalHjcodeConfigDir
 }
 
 /** Write a team config.json to the temp directory. */
@@ -305,6 +313,23 @@ describe('TeamService', () => {
     expect(messages[1]!.type).toBe('assistant')
   })
 
+  it('should read transcripts from the HJCode projects directory', async () => {
+    await writeTeamConfig('hjcode-team', makeTeamConfig({ name: 'hjcode-team' }))
+
+    await writeTranscriptFile('-tmp-project', 'session-lead-001', [
+      {
+        type: 'user',
+        uuid: 'msg-user-hjcode',
+        message: { role: 'user', content: 'HJCode transcript' },
+        timestamp: '2026-01-01T00:01:00.000Z',
+      },
+    ])
+
+    const messages = await service.getMemberTranscript('hjcode-team', 'agent-lead')
+    expect(messages).toHaveLength(1)
+    expect(messages[0]!.content).toBeDefined()
+  })
+
   it('should return empty array when member has no sessionId', async () => {
     const config = makeTeamConfig({ name: 'no-session-team' })
     delete (config.members[0] as Record<string, unknown>).sessionId
@@ -461,11 +486,8 @@ describe('Teams API', () => {
 
     const { handleTeamsApi } = await import('../api/teams.js')
 
-    const port = 40000 + Math.floor(Math.random() * 10000)
-    baseUrl = `http://127.0.0.1:${port}`
-
     server = Bun.serve({
-      port,
+      port: 0,
       hostname: '127.0.0.1',
 
       async fetch(req) {
@@ -479,6 +501,7 @@ describe('Teams API', () => {
         return new Response('Not Found', { status: 404 })
       },
     })
+    baseUrl = `http://127.0.0.1:${server.port}`
   })
 
   afterEach(async () => {

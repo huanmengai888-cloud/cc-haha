@@ -7,12 +7,12 @@ if ! command -v agent-browser >/dev/null 2>&1; then
 fi
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-ARTIFACT_DIR="${ARTIFACT_DIR:-/tmp/cc-haha-e2e-deepseek-thinking-$$}"
+ARTIFACT_DIR="${ARTIFACT_DIR:-/tmp/hjcode-e2e-deepseek-thinking-$$}"
 CONFIG_DIR="${ARTIFACT_DIR}/config"
 UPSTREAM_PORT="${UPSTREAM_PORT:-49391}"
 API_PORT="${API_PORT:-49392}"
 WEB_PORT="${WEB_PORT:-49393}"
-SESSION_NAME="${SESSION_NAME:-cc-haha-deepseek-thinking-ui-$$}"
+SESSION_NAME="${SESSION_NAME:-hjcode-deepseek-thinking-ui-$$}"
 
 mkdir -p "${ARTIFACT_DIR}"
 
@@ -132,7 +132,7 @@ UPSTREAM_PID=$!
 
 (
   cd "${ROOT_DIR}"
-  CLAUDE_CONFIG_DIR="${CONFIG_DIR}" SERVER_PORT="${API_PORT}" \
+  CLAUDE_CONFIG_DIR="${CONFIG_DIR}" HJCODE_CONFIG_DIR="${CONFIG_DIR}" SERVER_PORT="${API_PORT}" \
     bun run src/server/index.ts --host 127.0.0.1 --port "${API_PORT}"
 ) &
 SERVER_PID=$!

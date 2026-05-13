@@ -1,7 +1,7 @@
 /**
  * Session Service — 会话文件的读写操作封装
  *
- * 读写 CLI 持久化在 ~/.claude/projects/{sanitized_path}/{sessionId}.jsonl 的会话数据，
+ * 读写 CLI 持久化在 ~/.hjcode/projects/{sanitized_path}/{sessionId}.jsonl 的会话数据，
  * 确保 Desktop App 与 CLI 的数据完全互通。
  */
 
@@ -25,6 +25,7 @@ import {
   type PreparedSessionWorkspace,
 } from './repositoryLaunchService.js'
 import { cleanSessionTitleSource } from '../../utils/sessionTitleText.js'
+import { getHjcodeConfigHomeDir, getHjcodeProjectsDir } from '../../utils/envUtils.js'
 
 // ============================================================================
 // Types
@@ -229,11 +230,11 @@ export class SessionService {
   // --------------------------------------------------------------------------
 
   private getConfigDir(): string {
-    return process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude')
+    return getHjcodeConfigHomeDir()
   }
 
   private getProjectsDir(): string {
-    return path.join(this.getConfigDir(), 'projects')
+    return getHjcodeProjectsDir()
   }
 
   /**

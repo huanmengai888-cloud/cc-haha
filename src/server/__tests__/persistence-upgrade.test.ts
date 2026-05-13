@@ -10,6 +10,8 @@ import {
 } from '../services/persistentStorageMigrations.js'
 
 let tempDir: string
+let originalConfigDir: string | undefined
+let originalHjcodeConfigDir: string | undefined
 
 async function listFiles(dir: string) {
   try {
@@ -21,19 +23,25 @@ async function listFiles(dir: string) {
 
 describe('persistent storage upgrade migrations', () => {
   beforeEach(async () => {
-    tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'cc-haha-persistence-'))
+    tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'hjcode-persistence-'))
+    originalConfigDir = process.env.CLAUDE_CONFIG_DIR
+    originalHjcodeConfigDir = process.env.HJCODE_CONFIG_DIR
     process.env.CLAUDE_CONFIG_DIR = tempDir
+    process.env.HJCODE_CONFIG_DIR = tempDir
     resetPersistentStorageMigrationsForTests()
   })
 
   afterEach(async () => {
     resetPersistentStorageMigrationsForTests()
-    delete process.env.CLAUDE_CONFIG_DIR
+    if (originalConfigDir === undefined) delete process.env.CLAUDE_CONFIG_DIR
+    else process.env.CLAUDE_CONFIG_DIR = originalConfigDir
+    if (originalHjcodeConfigDir === undefined) delete process.env.HJCODE_CONFIG_DIR
+    else process.env.HJCODE_CONFIG_DIR = originalHjcodeConfigDir
     await fs.rm(tempDir, { recursive: true, force: true })
   })
 
   test('migrates legacy providers index and writes a backup before changing it', async () => {
-    const ccHahaDir = path.join(tempDir, 'cc-haha')
+    const ccHahaDir = path.join(tempDir, 'hjcode')
     await fs.mkdir(ccHahaDir, { recursive: true })
     await fs.writeFile(
       path.join(ccHahaDir, 'providers.json'),
@@ -56,7 +64,7 @@ describe('persistent storage upgrade migrations', () => {
     const report = await ensurePersistentStorageUpgraded()
 
     expect(report.failures).toEqual([])
-    expect(report.migratedEntries).toContain('cc-haha/providers.json')
+    expect(report.migratedEntries).toContain('hjcode/providers.json')
 
     const migrated = JSON.parse(await fs.readFile(path.join(ccHahaDir, 'providers.json'), 'utf-8')) as {
       schemaVersion?: number
@@ -107,14 +115,14 @@ describe('persistent storage upgrade migrations', () => {
   })
 
   test('quarantines malformed managed settings instead of blocking startup', async () => {
-    const ccHahaDir = path.join(tempDir, 'cc-haha')
+    const ccHahaDir = path.join(tempDir, 'hjcode')
     await fs.mkdir(ccHahaDir, { recursive: true })
     await fs.writeFile(path.join(ccHahaDir, 'settings.json'), '{"env":', 'utf-8')
 
     const report = await ensurePersistentStorageUpgraded()
 
     expect(report.failures).toEqual([])
-    expect(report.migratedEntries).toContain('cc-haha/settings.json')
+    expect(report.migratedEntries).toContain('hjcode/settings.json')
     expect(JSON.parse(await fs.readFile(path.join(ccHahaDir, 'settings.json'), 'utf-8'))).toEqual({})
     const quarantined = (await listFiles(ccHahaDir)).filter((file) => file.startsWith('settings.json.invalid-'))
     expect(quarantined.length).toBe(1)

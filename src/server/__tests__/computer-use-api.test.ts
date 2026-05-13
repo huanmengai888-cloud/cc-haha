@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { handleComputerUseApi } from '../api/computer-use.js'
 
 const originalClaudeConfigDir = process.env.CLAUDE_CONFIG_DIR
+const originalHjcodeConfigDir = process.env.HJCODE_CONFIG_DIR
 let configDir: string | null = null
 
 function makeRequest(method: string, body?: unknown): Request {
@@ -24,8 +25,9 @@ async function callAuthorizedApps(method: string, body?: unknown): Promise<Respo
 }
 
 beforeEach(async () => {
-  configDir = await mkdtemp(join(tmpdir(), 'cc-haha-computer-use-api-'))
+  configDir = await mkdtemp(join(tmpdir(), 'hjcode-computer-use-api-'))
   process.env.CLAUDE_CONFIG_DIR = configDir
+  process.env.HJCODE_CONFIG_DIR = configDir
 })
 
 afterEach(async () => {
@@ -33,6 +35,11 @@ afterEach(async () => {
     delete process.env.CLAUDE_CONFIG_DIR
   } else {
     process.env.CLAUDE_CONFIG_DIR = originalClaudeConfigDir
+  }
+  if (originalHjcodeConfigDir === undefined) {
+    delete process.env.HJCODE_CONFIG_DIR
+  } else {
+    process.env.HJCODE_CONFIG_DIR = originalHjcodeConfigDir
   }
 
   if (configDir) {
@@ -60,7 +67,7 @@ describe('Computer Use API authorized app config', () => {
     expect(await getRes.json()).toMatchObject({ enabled: false })
 
     const raw = await readFile(
-      join(configDir!, 'cc-haha', 'computer-use-config.json'),
+      join(configDir!, 'hjcode', 'computer-use-config.json'),
       'utf8',
     )
     expect(JSON.parse(raw)).toMatchObject({ enabled: false })

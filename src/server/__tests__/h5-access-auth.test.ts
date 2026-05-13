@@ -13,6 +13,7 @@ let lanBaseUrl = ''
 let lanWsBaseUrl = ''
 let tmpDir = ''
 let originalConfigDir: string | undefined
+let originalHjcodeConfigDir: string | undefined
 let originalAnthropicApiKey: string | undefined
 let originalH5DistDir: string | undefined
 let originalClaudeAppRoot: string | undefined
@@ -176,12 +177,14 @@ const settingsSurfaceEndpoints = [
 beforeEach(async () => {
   tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'h5-access-auth-test-'))
   originalConfigDir = process.env.CLAUDE_CONFIG_DIR
+  originalHjcodeConfigDir = process.env.HJCODE_CONFIG_DIR
   originalAnthropicApiKey = process.env.ANTHROPIC_API_KEY
   originalH5DistDir = process.env.CLAUDE_H5_DIST_DIR
   originalClaudeAppRoot = process.env.CLAUDE_APP_ROOT
   originalServerAuthRequired = process.env.SERVER_AUTH_REQUIRED
   originalServerPort = ProviderService.getServerPort()
   process.env.CLAUDE_CONFIG_DIR = tmpDir
+  process.env.HJCODE_CONFIG_DIR = tmpDir
   const h5DistDir = path.join(tmpDir, 'dist')
   process.env.CLAUDE_H5_DIST_DIR = h5DistDir
   delete process.env.ANTHROPIC_API_KEY
@@ -202,6 +205,8 @@ afterEach(async () => {
 
   if (originalConfigDir === undefined) delete process.env.CLAUDE_CONFIG_DIR
   else process.env.CLAUDE_CONFIG_DIR = originalConfigDir
+  if (originalHjcodeConfigDir === undefined) delete process.env.HJCODE_CONFIG_DIR
+  else process.env.HJCODE_CONFIG_DIR = originalHjcodeConfigDir
 
   if (originalAnthropicApiKey === undefined) delete process.env.ANTHROPIC_API_KEY
   else process.env.ANTHROPIC_API_KEY = originalAnthropicApiKey

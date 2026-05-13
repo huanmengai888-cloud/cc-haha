@@ -8,15 +8,19 @@ import { sessionService } from '../services/sessionService.js'
 describe('titleService', () => {
   let tmpDir: string
   let originalConfigDir: string | undefined
+  let originalHjcodeConfigDir: string | undefined
 
   beforeEach(async () => {
     originalConfigDir = process.env.CLAUDE_CONFIG_DIR
+    originalHjcodeConfigDir = process.env.HJCODE_CONFIG_DIR
     tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'title-service-test-'))
     process.env.CLAUDE_CONFIG_DIR = tmpDir
+    process.env.HJCODE_CONFIG_DIR = tmpDir
   })
 
   afterEach(async () => {
     restoreEnv('CLAUDE_CONFIG_DIR', originalConfigDir)
+    restoreEnv('HJCODE_CONFIG_DIR', originalHjcodeConfigDir)
     await fs.rm(tmpDir, { recursive: true, force: true })
   })
 
@@ -35,13 +39,13 @@ describe('titleService', () => {
 
     try {
       const providerId = 'deepseek-test'
-      await fs.mkdir(path.join(tmpDir, 'cc-haha'), { recursive: true })
+      await fs.mkdir(path.join(tmpDir, 'hjcode'), { recursive: true })
       await fs.writeFile(
         path.join(tmpDir, 'settings.json'),
         JSON.stringify({ alwaysThinkingEnabled: false }, null, 2),
       )
       await fs.writeFile(
-        path.join(tmpDir, 'cc-haha', 'providers.json'),
+        path.join(tmpDir, 'hjcode', 'providers.json'),
         JSON.stringify({
           activeId: providerId,
           providers: [
@@ -99,9 +103,9 @@ describe('titleService', () => {
 
     try {
       const providerId = 'title-clean-test'
-      await fs.mkdir(path.join(tmpDir, 'cc-haha'), { recursive: true })
+      await fs.mkdir(path.join(tmpDir, 'hjcode'), { recursive: true })
       await fs.writeFile(
-        path.join(tmpDir, 'cc-haha', 'providers.json'),
+        path.join(tmpDir, 'hjcode', 'providers.json'),
         JSON.stringify({
           activeId: providerId,
           providers: [

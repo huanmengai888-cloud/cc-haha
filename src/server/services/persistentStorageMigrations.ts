@@ -1,7 +1,7 @@
 import * as fs from 'fs/promises'
-import * as os from 'os'
 import * as path from 'path'
 import { randomBytes } from 'node:crypto'
+import { getHjcodeAppDir } from '../../utils/envUtils.js'
 
 export const CURRENT_PROVIDER_INDEX_SCHEMA_VERSION = 1
 
@@ -16,7 +16,7 @@ let migrationPromise: Promise<MigrationReport> | null = null
 let migrationConfigDir: string | null = null
 
 function getConfigDir(): string {
-  return process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude')
+  return getHjcodeAppDir()
 }
 
 function isRecord(value: unknown): value is JsonObject {
@@ -161,17 +161,16 @@ async function migrateJsonEntry(
 
 async function runPersistentStorageMigrations(configDir: string): Promise<MigrationReport> {
   const report: MigrationReport = { migratedEntries: [], failures: [] }
-  const ccHahaDir = path.join(configDir, 'cc-haha')
 
   await migrateJsonEntry(
-    path.join(ccHahaDir, 'providers.json'),
-    'cc-haha/providers.json',
+    path.join(configDir, 'providers.json'),
+    'hjcode/providers.json',
     report,
     migrateProvidersIndex,
   )
   await migrateJsonEntry(
-    path.join(ccHahaDir, 'settings.json'),
-    'cc-haha/settings.json',
+    path.join(configDir, 'settings.json'),
+    'hjcode/settings.json',
     report,
     migrateManagedSettings,
   )

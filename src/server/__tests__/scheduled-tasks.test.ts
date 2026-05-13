@@ -13,6 +13,7 @@ import { SearchService } from '../services/searchService.js'
 
 let tmpDir: string
 const originalConfigDir = process.env.CLAUDE_CONFIG_DIR
+const originalHjcodeConfigDir = process.env.HJCODE_CONFIG_DIR
 
 async function createTmpDir(): Promise<string> {
   const dir = path.join(os.tmpdir(), `claude-test-${Date.now()}-${Math.random().toString(36).slice(2)}`)
@@ -36,6 +37,7 @@ describe('CronService', () => {
   beforeEach(async () => {
     tmpDir = await createTmpDir()
     process.env.CLAUDE_CONFIG_DIR = tmpDir
+    process.env.HJCODE_CONFIG_DIR = tmpDir
     service = new CronService()
   })
 
@@ -44,6 +46,11 @@ describe('CronService', () => {
       process.env.CLAUDE_CONFIG_DIR = originalConfigDir
     } else {
       delete process.env.CLAUDE_CONFIG_DIR
+    }
+    if (originalHjcodeConfigDir) {
+      process.env.HJCODE_CONFIG_DIR = originalHjcodeConfigDir
+    } else {
+      delete process.env.HJCODE_CONFIG_DIR
     }
     await cleanupTmpDir(tmpDir)
   })
@@ -185,6 +192,7 @@ describe('SearchService', () => {
   beforeEach(async () => {
     tmpDir = await createTmpDir()
     process.env.CLAUDE_CONFIG_DIR = tmpDir
+    process.env.HJCODE_CONFIG_DIR = tmpDir
     service = new SearchService()
 
     // 创建搜索用的临时文件
@@ -205,6 +213,11 @@ describe('SearchService', () => {
       process.env.CLAUDE_CONFIG_DIR = originalConfigDir
     } else {
       delete process.env.CLAUDE_CONFIG_DIR
+    }
+    if (originalHjcodeConfigDir) {
+      process.env.HJCODE_CONFIG_DIR = originalHjcodeConfigDir
+    } else {
+      delete process.env.HJCODE_CONFIG_DIR
     }
     await cleanupTmpDir(tmpDir)
   })
@@ -259,6 +272,7 @@ describe('Scheduled Tasks API', () => {
   beforeEach(async () => {
     tmpDir = await createTmpDir()
     process.env.CLAUDE_CONFIG_DIR = tmpDir
+    process.env.HJCODE_CONFIG_DIR = tmpDir
 
     // 动态导入以获取最新的环境变量
     const mod = await import('../api/scheduled-tasks.js')
@@ -270,6 +284,11 @@ describe('Scheduled Tasks API', () => {
       process.env.CLAUDE_CONFIG_DIR = originalConfigDir
     } else {
       delete process.env.CLAUDE_CONFIG_DIR
+    }
+    if (originalHjcodeConfigDir) {
+      process.env.HJCODE_CONFIG_DIR = originalHjcodeConfigDir
+    } else {
+      delete process.env.HJCODE_CONFIG_DIR
     }
     await cleanupTmpDir(tmpDir)
   })

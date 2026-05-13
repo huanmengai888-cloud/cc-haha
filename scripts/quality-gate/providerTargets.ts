@@ -25,8 +25,12 @@ export type ProviderIndex = {
 const DEFAULT_INDEX: ProviderIndex = { activeId: null, providers: [] }
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
-export function getProviderIndexPath(configDir = process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude')) {
-  return join(configDir, 'cc-haha', 'providers.json')
+function getDefaultHjcodeConfigDir() {
+  return process.env.HJCODE_CONFIG_DIR || join(homedir(), '.hjcode')
+}
+
+export function getProviderIndexPath(configDir = getDefaultHjcodeConfigDir()) {
+  return join(configDir, 'hjcode', 'providers.json')
 }
 
 export function slugifyProviderName(value: string) {
@@ -215,7 +219,7 @@ function providerSelector(provider: SavedProviderIndexEntry, index: ProviderInde
   return matchingSlugCount === 1 ? slug : provider.id
 }
 
-export function formatProviderTargets(index: ProviderIndex = loadProviderIndex(), configDir = process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude')) {
+export function formatProviderTargets(index: ProviderIndex = loadProviderIndex(), configDir = getDefaultHjcodeConfigDir()) {
   const lines = [
     'Quality gate provider targets',
     `Config: ${getProviderIndexPath(configDir)}`,

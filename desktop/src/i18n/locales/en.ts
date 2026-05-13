@@ -112,7 +112,7 @@ export const en = {
 
   // Settings > Usage
   'settings.activity.title': 'Token usage',
-  'settings.activity.subtitleLoading': 'Based on local Claude Code CLI session transcripts',
+  'settings.activity.subtitleLoading': 'Based on local HJCode CLI session transcripts',
   'settings.activity.metric.yesterday': 'Yesterday',
   'settings.activity.metric.today': 'Today',
   'settings.activity.metric.last4': 'Last 4 days',
@@ -137,7 +137,7 @@ export const en = {
 
   // Settings > Terminal
   'settings.terminal.title': 'Terminal',
-  'settings.terminal.description': 'Run host-machine commands for plugin, skill, and MCP setup. The desktop app includes claude-haha; replace documented claude <args> with claude-haha <args>, for example: claude-haha plugin install ... or claude-haha mcp add ...',
+  'settings.terminal.description': 'Run host-machine commands for plugin, skill, and MCP setup. The desktop app includes hjcode; replace documented claude <args> with hjcode <args>, for example: hjcode plugin install ... or hjcode mcp add ...',
   'settings.terminal.clear': 'Clear',
   'settings.terminal.restart': 'Restart',
   'settings.terminal.windowTitle': 'Host shell',
@@ -185,7 +185,7 @@ export const en = {
   'settings.diagnostics.doctorTitle': 'Doctor',
   'settings.diagnostics.doctorDescription': 'Safe desktop repair for startup and UI state problems.',
   'settings.diagnostics.doctorProtectedData': 'Never touches chat history, model config, skills, MCP, IM, or OAuth.',
-  'settings.diagnostics.doctorSafeKeys': 'Clears only: cc-haha-open-tabs, cc-haha-session-runtime, cc-haha-theme, cc-haha-locale, and cc-haha.persistence.schemaVersion.',
+  'settings.diagnostics.doctorSafeKeys': 'Clears only: hjcode-open-tabs, hjcode-session-runtime, hjcode-theme, hjcode-locale, and hjcode.persistence.schemaVersion.',
   'settings.diagnostics.runDoctor': 'Run Doctor',
   'settings.diagnostics.doctorCompleted': 'Doctor completed.',
   'settings.diagnostics.doctorPartial': 'Doctor completed with {count} local cleanup issue(s).',
@@ -268,7 +268,7 @@ export const en = {
   'settings.providers.autoCompactWindowRangeError': 'Must be between 16000 and 10000000.',
   'settings.providers.testConnection': 'Test Connection',
   'settings.providers.settingsJson': 'Settings JSON',
-  'settings.providers.settingsJsonDesc': '~/.claude/cc-haha/settings.json — edit directly, will be written on save.',
+  'settings.providers.settingsJsonDesc': '~/.hjcode/hjcode/settings.json — edit directly, will be written on save.',
   'settings.providers.jsonError': 'JSON syntax error: {error}',
   'settings.providers.apiFormat': 'API Format',
   'settings.providers.apiFormatAnthropic': 'Anthropic Messages (native)',
@@ -301,7 +301,7 @@ export const en = {
 
   // Settings > Adapters
   'settings.tab.adapters': 'IM Adapters',
-  'settings.adapters.description': 'Configure IM adapters to chat with Claude Code via WeChat, DingTalk, Telegram, or Feishu.',
+  'settings.adapters.description': 'Configure IM adapters to chat with HJCode via WeChat, DingTalk, Telegram, or Feishu.',
   'settings.adapters.telegram': 'Telegram',
   'settings.adapters.feishu': 'Feishu',
   'settings.adapters.wechat': 'WeChat',
@@ -382,7 +382,7 @@ export const en = {
 
   // Settings > MCP
   'settings.mcp.title': 'MCP servers',
-  'settings.mcp.description': 'Connect external tools and data sources for Claude Code. Add, edit, reconnect, and disable servers without leaving the desktop app.',
+  'settings.mcp.description': 'Connect external tools and data sources for HJCode. Add, edit, reconnect, and disable servers without leaving the desktop app.',
   'settings.mcp.addServer': 'Add server',
   'settings.mcp.empty': 'No MCP servers configured yet',
   'settings.mcp.emptyHint': 'Add a custom stdio, HTTP, or SSE MCP server to start extending tool access.',
@@ -404,7 +404,7 @@ export const en = {
   'settings.mcp.globalOnlyHint': 'This page manages only user-global MCP servers for speed. Project-specific MCP will move into the chat slash-command experience.',
   'settings.mcp.form.back': 'Back to servers',
   'settings.mcp.form.createTitle': 'Connect to a custom MCP',
-  'settings.mcp.form.createHint': 'Set up a custom MCP server with the fields supported by Claude Code today.',
+  'settings.mcp.form.createHint': 'Set up a custom MCP server with the fields supported by HJCode today.',
   'settings.mcp.form.editTitle': 'Update {name} MCP',
   'settings.mcp.form.editHint': 'Review connection details, save changes, or reconnect this server from the desktop app.',
   'settings.mcp.form.transportLocked': 'If you would like to switch MCP server type, uninstall first.',
@@ -579,7 +579,7 @@ export const en = {
   'settings.plugins.scope.managed': 'Managed',
   'settings.plugins.scope.builtin': 'Built-in',
   'settings.plugins.empty': 'No plugins installed',
-  'settings.plugins.emptyHint': 'Install plugins from Claude Code to manage them here.',
+  'settings.plugins.emptyHint': 'Install plugins from HJCode to manage them here.',
   'settings.plugins.back': 'Back to list',
   'settings.plugins.noDescription': 'No description available for this plugin.',
   'settings.plugins.errorCount': '{count} errors',
@@ -624,7 +624,7 @@ export const en = {
   // Settings > Computer Use
   'settings.tab.computerUse': 'Computer Use',
   'settings.computerUse.title': 'Computer Use',
-  'settings.computerUse.description': 'Allow Claude to take screenshots, click, type, and control your computer. Requires Python 3. On macOS, accessibility permissions are also needed.',
+  'settings.computerUse.description': 'Allow HJCode to take screenshots, click, type, and control your computer. Requires Python 3. On macOS, accessibility permissions are also needed.',
   'settings.computerUse.enabledToggle': 'Enabled',
   'settings.computerUse.disabledHint': 'Computer Use is off. New sessions will not inject the computer-use MCP server or expose desktop-control tools to the Coding Agent.',
   'settings.computerUse.notSupported': 'Computer Use is only supported on macOS and Windows.',
@@ -708,7 +708,7 @@ export const en = {
   'settings.general.notificationsStatusUnsupported': 'Unavailable in this environment',
   'settings.general.notificationsAuthorize': 'Authorize',
   'settings.general.notificationsOpenSettings': 'Open Settings',
-  'settings.general.notificationsTestTitle': 'Claude Code Haha notifications are enabled',
+  'settings.general.notificationsTestTitle': 'HJCode notifications are enabled',
   'settings.general.notificationsTestBody': 'Permission prompts and completed agent replies will now use system notifications.',
   'settings.general.h5AccessTitle': 'H5 Access',
   'settings.general.h5AccessDescription': 'Expose the desktop H5 app on your local network. Phones connect with a QR link that includes a short-lived H5 token.',
@@ -770,7 +770,7 @@ export const en = {
 
   // ─── Empty Session ──────────────────────────────────────
   'empty.title': 'New session',
-  'empty.subtitle': 'Start a fresh coding session. Claude is ready to help you build, debug, and architect your project.',
+  'empty.subtitle': 'Start a fresh coding session. HJCode is ready to help you build, debug, and architect your project.',
   'empty.placeholder': 'Ask anything...',
   'empty.addFiles': 'Add files or photos',
   'empty.slashCommands': 'Slash commands',
@@ -801,7 +801,7 @@ export const en = {
   'repoLaunch.checkedOutWarning': 'Selected branch is already checked out in another worktree. Direct launch may be blocked by Git; use "Isolated worktree" to avoid changing directories.',
 
   // ─── Chat Input ──────────────────────────────────────
-  'chat.placeholder': 'Ask Claude to edit, debug or explain...',
+  'chat.placeholder': 'Ask HJCode to edit, debug or explain...',
   'chat.placeholderMissing': 'This session points to a missing workspace. Create a new session or pick another project.',
   'chat.addFiles': 'Add files or photos',
   'chat.workspaceReferencesOnly': 'Added {count} workspace references',
@@ -943,10 +943,10 @@ export const en = {
   'streaming.working': 'Working',
 
   // ─── Permission Dialog ──────────────────────────────────────
-  'permission.allowEditFile': 'Allow Claude to {toolName} {fileName}?',
-  'permission.allowEditFileGeneric': 'Allow Claude to {toolName} this file?',
-  'permission.allowBash': 'Allow Claude to run this command?',
-  'permission.allowTool': 'Allow Claude to use {toolName}?',
+  'permission.allowEditFile': 'Allow HJCode to {toolName} {fileName}?',
+  'permission.allowEditFileGeneric': 'Allow HJCode to {toolName} this file?',
+  'permission.allowBash': 'Allow HJCode to run this command?',
+  'permission.allowTool': 'Allow HJCode to use {toolName}?',
   'permission.awaitingApproval': 'Awaiting approval',
   'permission.responded': 'Responded',
   'permission.allow': 'Allow',

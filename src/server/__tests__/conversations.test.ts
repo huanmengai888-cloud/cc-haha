@@ -325,10 +325,12 @@ describe('ConversationService', () => {
 
   it('should reconstruct usage and metadata from a persisted transcript', async () => {
     const previousConfigDir = process.env.CLAUDE_CONFIG_DIR
+    const previousHjcodeConfigDir = process.env.HJCODE_CONFIG_DIR
     const previousAnthropicApiKey = process.env.ANTHROPIC_API_KEY
     const tmpConfigDir = await fs.mkdtemp(path.join(os.tmpdir(), 'claude-transcript-'))
     const workDir = await fs.mkdtemp(path.join(os.tmpdir(), 'claude-workdir-'))
     process.env.CLAUDE_CONFIG_DIR = tmpConfigDir
+    process.env.HJCODE_CONFIG_DIR = tmpConfigDir
     process.env.ANTHROPIC_API_KEY = 'test-key'
 
     try {
@@ -380,6 +382,11 @@ describe('ConversationService', () => {
       } else {
         process.env.CLAUDE_CONFIG_DIR = previousConfigDir
       }
+      if (previousHjcodeConfigDir === undefined) {
+        delete process.env.HJCODE_CONFIG_DIR
+      } else {
+        process.env.HJCODE_CONFIG_DIR = previousHjcodeConfigDir
+      }
       if (previousAnthropicApiKey === undefined) {
         delete process.env.ANTHROPIC_API_KEY
       } else {
@@ -392,10 +399,12 @@ describe('ConversationService', () => {
 
   it('should reconstruct Sonnet 4.6 transcript usage before CLI config is initialized', async () => {
     const previousConfigDir = process.env.CLAUDE_CONFIG_DIR
+    const previousHjcodeConfigDir = process.env.HJCODE_CONFIG_DIR
     const previousNodeEnv = process.env.NODE_ENV
     const tmpConfigDir = await fs.mkdtemp(path.join(os.tmpdir(), 'claude-transcript-sonnet-'))
     const workDir = await fs.mkdtemp(path.join(os.tmpdir(), 'claude-workdir-sonnet-'))
     process.env.CLAUDE_CONFIG_DIR = tmpConfigDir
+    process.env.HJCODE_CONFIG_DIR = tmpConfigDir
     process.env.NODE_ENV = 'development'
 
     try {
@@ -435,6 +444,11 @@ describe('ConversationService', () => {
         delete process.env.CLAUDE_CONFIG_DIR
       } else {
         process.env.CLAUDE_CONFIG_DIR = previousConfigDir
+      }
+      if (previousHjcodeConfigDir === undefined) {
+        delete process.env.HJCODE_CONFIG_DIR
+      } else {
+        process.env.HJCODE_CONFIG_DIR = previousHjcodeConfigDir
       }
       if (previousNodeEnv === undefined) {
         delete process.env.NODE_ENV
@@ -718,10 +732,13 @@ describe('WebSocket Chat Integration', () => {
     throw new Error(`Timed out waiting for ${label}`)
   }
   const originalCliPath = process.env.CLAUDE_CLI_PATH
+  const originalConfigDir = process.env.CLAUDE_CONFIG_DIR
+  const originalHjcodeConfigDir = process.env.HJCODE_CONFIG_DIR
 
   beforeAll(async () => {
     tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'claude-conv-'))
     process.env.CLAUDE_CONFIG_DIR = tmpDir
+    process.env.HJCODE_CONFIG_DIR = tmpDir
     process.env.CLAUDE_CLI_PATH = fileURLToPath(
       new URL('./fixtures/mock-sdk-cli.ts', import.meta.url)
     )
@@ -744,7 +761,10 @@ describe('WebSocket Chat Integration', () => {
     } else {
       delete process.env.CLAUDE_CLI_PATH
     }
-    delete process.env.CLAUDE_CONFIG_DIR
+    if (originalConfigDir === undefined) delete process.env.CLAUDE_CONFIG_DIR
+    else process.env.CLAUDE_CONFIG_DIR = originalConfigDir
+    if (originalHjcodeConfigDir === undefined) delete process.env.HJCODE_CONFIG_DIR
+    else process.env.HJCODE_CONFIG_DIR = originalHjcodeConfigDir
   })
 
   it('should connect and receive connected event', async () => {
@@ -1263,7 +1283,7 @@ describe('WebSocket Chat Integration', () => {
   })
 
   it('should keep a long desktop session alive in a /tmp project across engineering turns', async () => {
-    const projectDir = await fs.mkdtemp(path.join(os.tmpdir(), 'cc-haha-issue247-project-'))
+    const projectDir = await fs.mkdtemp(path.join(os.tmpdir(), 'hjcode-issue247-project-'))
     let sessionId: string | undefined
 
     try {

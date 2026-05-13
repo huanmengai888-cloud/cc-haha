@@ -1,4 +1,4 @@
-# Claude Code 记忆系统 — 实现原理
+# HJCode 记忆系统 — 实现原理
 
 > 从系统提示词注入到后台自动提取，拆解记忆系统的每一个技术细节。
 
@@ -358,7 +358,7 @@ async function scanMemoryFiles(memoryDir, signal): Promise<MemoryHeader[]> {
 ### 目录结构
 
 ```
-~/.claude/projects/{hash}/memory/
+~/.hjcode/projects/{hash}/memory/
 ├── MEMORY.md           ← 个人记忆索引
 ├── user_*.md           ← 个人记忆
 └── team/               ← 团队共享目录

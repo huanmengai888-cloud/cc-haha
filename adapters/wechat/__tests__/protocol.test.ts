@@ -106,7 +106,9 @@ describe('WeChat protocol helpers', () => {
     })
 
     expect(requests).toHaveLength(1)
-    expect(JSON.parse(requests[0]!).msg.context_token).toBe('ctx')
+    const body = JSON.parse(requests[0]!)
+    expect(body.msg.context_token).toBe('ctx')
+    expect(body.msg.client_id).toStartWith('hjcode-wechat-')
   })
 
   it('throws when sendtyping returns a non-zero WeChat ret code', async () => {

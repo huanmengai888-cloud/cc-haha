@@ -7,7 +7,7 @@ import { isThemeMode, type H5AccessSettings, type PermissionMode, type EffortLev
 import type { Locale } from '../i18n'
 import { useUIStore } from './uiStore'
 
-const LOCALE_STORAGE_KEY = 'cc-haha-locale'
+const LOCALE_STORAGE_KEY = 'hjcode-locale'
 let desktopNotificationsSaveQueue: Promise<void> = Promise.resolve()
 
 function getStoredLocale(): Locale {

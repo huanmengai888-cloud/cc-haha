@@ -13,12 +13,15 @@ import {
 
 let tmpDir: string
 let originalConfigDir: string | undefined
+let originalHjcodeConfigDir: string | undefined
 let service: HahaOAuthService
 
 async function setup() {
   tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'haha-oauth-test-'))
   originalConfigDir = process.env.CLAUDE_CONFIG_DIR
+  originalHjcodeConfigDir = process.env.HJCODE_CONFIG_DIR
   process.env.CLAUDE_CONFIG_DIR = tmpDir
+  process.env.HJCODE_CONFIG_DIR = tmpDir
   service = new HahaOAuthService()
 }
 
@@ -27,6 +30,11 @@ async function teardown() {
     delete process.env.CLAUDE_CONFIG_DIR
   } else {
     process.env.CLAUDE_CONFIG_DIR = originalConfigDir
+  }
+  if (originalHjcodeConfigDir === undefined) {
+    delete process.env.HJCODE_CONFIG_DIR
+  } else {
+    process.env.HJCODE_CONFIG_DIR = originalHjcodeConfigDir
   }
   await fs.rm(tmpDir, { recursive: true, force: true })
 }
@@ -49,7 +57,7 @@ describe('HahaOAuthService — file storage', () => {
     }
     await service.saveTokens(tokens)
 
-    const oauthPath = path.join(tmpDir, 'cc-haha', 'oauth.json')
+    const oauthPath = path.join(tmpDir, 'hjcode', 'oauth.json')
     const stat = await fs.stat(oauthPath)
     if (process.platform !== 'win32') {
       expect(stat.mode & 0o777).toBe(0o600)

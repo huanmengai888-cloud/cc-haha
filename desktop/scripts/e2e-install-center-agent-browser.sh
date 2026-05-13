@@ -16,15 +16,15 @@ BASE_URL="http://127.0.0.1:${API_PORT}"
 WEB_URL="http://127.0.0.1:${WEB_PORT}/?serverUrl=${BASE_URL}"
 
 RUN_ID="$(date +%s)-$RANDOM"
-SESSION_NAME="cc-haha-install-e2e-${RUN_ID}"
-ARTIFACT_DIR="$(mktemp -d "/tmp/cc-haha-install-e2e-${RUN_ID}-XXXX")"
+SESSION_NAME="hjcode-install-e2e-${RUN_ID}"
+ARTIFACT_DIR="$(mktemp -d "/tmp/hjcode-install-e2e-${RUN_ID}-XXXX")"
 SERVER_LOG="${ARTIFACT_DIR}/server.log"
 WEB_LOG="${ARTIFACT_DIR}/web.log"
 
-if [[ "${CC_HAHA_E2E_USE_REAL_CONFIG:-1}" == "1" ]]; then
-  CONFIG_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+if [[ "${HJCODE_E2E_USE_REAL_CONFIG:-1}" == "1" ]]; then
+  CONFIG_DIR="${HJCODE_CONFIG_DIR:-$HOME/.hjcode}"
 else
-  CONFIG_DIR="${CLAUDE_CONFIG_DIR:-${ARTIFACT_DIR}/claude-config}"
+  CONFIG_DIR="${HJCODE_CONFIG_DIR:-${ARTIFACT_DIR}/hjcode-config}"
   mkdir -p "${CONFIG_DIR}"
 fi
 
@@ -50,7 +50,7 @@ trap cleanup EXIT
 echo "Starting isolated backend on ${BASE_URL}"
 (
   cd "${ROOT_DIR}"
-  CLAUDE_CONFIG_DIR="${CONFIG_DIR}" SERVER_PORT="${API_PORT}" bun run src/server/index.ts --host 127.0.0.1 --port "${API_PORT}"
+  HJCODE_CONFIG_DIR="${CONFIG_DIR}" SERVER_PORT="${API_PORT}" bun run src/server/index.ts --host 127.0.0.1 --port "${API_PORT}"
 ) >"${SERVER_LOG}" 2>&1 &
 SERVER_PID=$!
 

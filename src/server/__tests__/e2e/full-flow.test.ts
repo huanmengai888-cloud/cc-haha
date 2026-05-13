@@ -12,11 +12,16 @@ import * as os from 'os'
 let server: ReturnType<typeof Bun.serve>
 let baseUrl: string
 let tmpDir: string
+let originalConfigDir: string | undefined
+let originalHjcodeConfigDir: string | undefined
 
 // Use dynamic import to avoid bundling issues
 async function startTestServer() {
   tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'claude-e2e-'))
+  originalConfigDir = process.env.CLAUDE_CONFIG_DIR
+  originalHjcodeConfigDir = process.env.HJCODE_CONFIG_DIR
   process.env.CLAUDE_CONFIG_DIR = tmpDir
+  process.env.HJCODE_CONFIG_DIR = tmpDir
 
   // Create required directories
   await fs.mkdir(path.join(tmpDir, 'projects'), { recursive: true })
@@ -44,6 +49,10 @@ describe('E2E: Full Flow', () => {
 
   afterAll(async () => {
     server?.stop()
+    if (originalConfigDir === undefined) delete process.env.CLAUDE_CONFIG_DIR
+    else process.env.CLAUDE_CONFIG_DIR = originalConfigDir
+    if (originalHjcodeConfigDir === undefined) delete process.env.HJCODE_CONFIG_DIR
+    else process.env.HJCODE_CONFIG_DIR = originalHjcodeConfigDir
     await fs.rm(tmpDir, { recursive: true, force: true })
   })
 

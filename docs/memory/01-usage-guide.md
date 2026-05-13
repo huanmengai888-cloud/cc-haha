@@ -1,6 +1,6 @@
-# Claude Code 记忆系统 — 使用指南
+# HJCode 记忆系统 — 使用指南
 
-> 让 Claude Code 跨会话记住你是谁、你偏好什么、项目正在发生什么。
+> 让 HJCode 跨会话记住你是谁、你偏好什么、项目正在发生什么。
 
 <p align="center">
 <a href="#一什么是记忆系统">记忆系统</a> · <a href="#二四种记忆类型">四种记忆类型</a> · <a href="#三如何触发记忆保存">触发保存</a> · <a href="#四记忆存储在哪里">存储位置</a> · <a href="#五如何管理记忆">管理记忆</a> · <a href="#六记忆的生命周期">生命周期</a> · <a href="#七快速参考">快速参考</a>
@@ -12,7 +12,7 @@
 
 ## 一、什么是记忆系统？
 
-Claude Code 的记忆系统是一套**基于文件的持久化知识库**，让 Claude 能够跨越多次对话，持续积累对你和你的项目的理解。
+HJCode 的记忆系统是一套**基于文件的持久化知识库**，让 HJCode 能够跨越多次对话，持续积累对你和你的项目的理解。
 
 核心理念：**只记住无法从代码中推断出来的东西。**
 
@@ -29,11 +29,11 @@ Claude Code 的记忆系统是一套**基于文件的持久化知识库**，让 
 
 ![四种记忆类型](./images/02-memory-types.png)
 
-Claude Code 将记忆严格分为四类：
+HJCode 将记忆严格分为四类：
 
 ### 1. User（用户画像）
 
-记录你的角色、目标、技能水平和偏好，帮助 Claude 调整协作方式。
+记录你的角色、目标、技能水平和偏好，帮助 HJCode 调整协作方式。
 
 ```
 用户说：我写了十年 Go，但这是第一次碰这个仓库的 React 部分
@@ -42,14 +42,14 @@ Claude 保存：深厚 Go 经验，React 新手 — 用后端类比解释前端�
 
 ### 2. Feedback（行为反馈）
 
-你对 Claude 工作方式的纠正或肯定。这类记忆让 Claude 不会犯同样的错。
+你对 HJCode 工作方式的纠正或肯定。这类记忆让 HJCode 不会犯同样的错。
 
 ```
 用户说：别在回复末尾总结你做了什么，我能看 diff
 Claude 保存：用户要求简洁回复，不要尾部摘要
 ```
 
-**重要**：不只记录纠正，也记录肯定。如果 Claude 做了一个非显而易见的选择而你认可了，也会被记住。
+**重要**：不只记录纠正，也记录肯定。如果 HJCode 做了一个非显而易见的选择而你认可了，也会被记住。
 
 ### 3. Project（项目动态）
 
@@ -91,7 +91,7 @@ Claude 保存：grafana.internal/d/api-latency 是 oncall 延迟仪表板 — �
 
 终端会显示通知：
 ```
-Memory updated in ~/.claude/projects/.../memory/feedback_testing.md · /memory to edit
+Memory updated in ~/.hjcode/projects/.../memory/feedback_testing.md · /memory to edit
 ```
 
 ### 方式二：显式要求
@@ -177,14 +177,14 @@ MEMORY.md 是索引而不是内容。它**始终加载到上下文**中，每行
 
 ## 五、如何管理记忆
 
-### 让 Claude 遗忘
+### 让 HJCode 遗忘
 
 ```
 用户：忘记关于合并冻结的记忆
 Claude：[找到并删除相关记忆文件和索引条目]
 ```
 
-### 让 Claude 忽略记忆
+### 让 HJCode 忽略记忆
 
 ```
 用户：忽略记忆，从零开始
@@ -193,7 +193,7 @@ Claude：[本次对话中不使用任何记忆内容]
 
 ### 手动编辑
 
-直接编辑 `~/.claude/projects/{hash}/memory/` 下的文件，或使用 `/memory` 命令。
+直接编辑 `~/.hjcode/projects/{hash}/memory/` 下的文件，或使用 `/memory` 命令。
 
 ### 禁用自动记忆
 
@@ -205,11 +205,11 @@ Claude：[本次对话中不使用任何记忆内容]
 
 ### 自定义记忆目录
 
-在 `~/.claude/settings.json` 中设置：
+在用户设置 `settings.json` 中设置：
 
 ```json
 {
-  "autoMemoryDirectory": "~/my-claude-memories"
+  "autoMemoryDirectory": "~/my-hjcode-memories"
 }
 ```
 
@@ -245,7 +245,7 @@ Claude：[本次对话中不使用任何记忆内容]
 
 ### AutoDream —— "做梦"整理记忆
 
-Claude Code 有一个隐藏的 **AutoDream** 功能，类比人类睡眠时大脑整理记忆的过程。当满足以下条件时，Claude 会在后台静默启动一个"做梦"子智能体：
+HJCode 有一个隐藏的 **AutoDream** 功能，类比人类睡眠时大脑整理记忆的过程。当满足以下条件时，HJCode 会在后台静默启动一个"做梦"子智能体：
 
 - 距上次整合 **>= 24 小时**
 - 期间积累了 **>= 5 个会话**
@@ -257,7 +257,7 @@ Claude Code 有一个隐藏的 **AutoDream** 功能，类比人类睡眠时大�
 ### 新鲜度管理
 
 - **今天/昨天的记忆**：直接使用
-- **超过 1 天的记忆**：附带陈旧警告，提醒 Claude 验证后再引用
+- **超过 1 天的记忆**：附带陈旧警告，提醒 HJCode 验证后再引用
 - **引用文件路径/函数名的记忆**：使用前先 grep 确认还存在
 
 ---
@@ -266,12 +266,12 @@ Claude Code 有一个隐藏的 **AutoDream** 功能，类比人类睡眠时大�
 
 | 操作 | 方法 |
 |------|------|
-| 让 Claude 记住 | "记住：这个项目用 bun 不用 npm" |
-| 让 Claude 忘记 | "忘记关于 XXX 的记忆" |
+| 让 HJCode 记住 | "记住：这个项目用 bun 不用 npm" |
+| 让 HJCode 忘记 | "忘记关于 XXX 的记忆" |
 | 编辑记忆 | `/memory` 命令 |
 | 审查和整理 | `/remember` 命令 |
 | 忽略记忆 | "忽略记忆" / "不要用记忆" |
 | 禁用自动记忆 | `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` |
 | 禁用 AutoDream | `settings.json` 中 `"autoDreamEnabled": false` |
 | 手动整合记忆 | `/dream` 命令 |
-| 查看记忆目录 | `~/.claude/projects/{hash}/memory/` |
+| 查看记忆目录 | `~/.hjcode/projects/{hash}/memory/` |

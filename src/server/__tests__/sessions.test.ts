@@ -22,12 +22,17 @@ import { sanitizePath } from '../../utils/sessionStoragePortable.js'
 
 let tmpDir: string
 let service: SessionService
+let originalConfigDir: string | undefined
+let originalHjcodeConfigDir: string | undefined
 
 /** Create a temporary config dir and configure the service to use it. */
 async function setupTmpConfigDir(): Promise<string> {
   tmpDir = path.join(os.tmpdir(), `claude-test-${Date.now()}-${Math.random().toString(36).slice(2)}`)
+  originalConfigDir = process.env.CLAUDE_CONFIG_DIR
+  originalHjcodeConfigDir = process.env.HJCODE_CONFIG_DIR
   await fs.mkdir(path.join(tmpDir, 'projects'), { recursive: true })
   process.env.CLAUDE_CONFIG_DIR = tmpDir
+  process.env.HJCODE_CONFIG_DIR = tmpDir
   return tmpDir
 }
 
@@ -35,7 +40,10 @@ async function cleanupTmpDir(): Promise<void> {
   if (tmpDir) {
     await fs.rm(tmpDir, { recursive: true, force: true })
   }
-  delete process.env.CLAUDE_CONFIG_DIR
+  if (originalConfigDir === undefined) delete process.env.CLAUDE_CONFIG_DIR
+  else process.env.CLAUDE_CONFIG_DIR = originalConfigDir
+  if (originalHjcodeConfigDir === undefined) delete process.env.HJCODE_CONFIG_DIR
+  else process.env.HJCODE_CONFIG_DIR = originalHjcodeConfigDir
 }
 
 function git(cwd: string, ...args: string[]): string {

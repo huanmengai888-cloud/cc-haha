@@ -26,6 +26,7 @@ import { getModelOptions } from '../../utils/model/modelOptions.js'
 
 let tmpDir: string
 let originalConfigDir: string | undefined
+let originalHjcodeConfigDir: string | undefined
 let originalHome: string | undefined
 let originalUserProfile: string | undefined
 let originalShell: string | undefined
@@ -41,6 +42,7 @@ let originalAnthropicDefaultOpusModel: string | undefined
 async function setup() {
   tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'claude-test-'))
   originalConfigDir = process.env.CLAUDE_CONFIG_DIR
+  originalHjcodeConfigDir = process.env.HJCODE_CONFIG_DIR
   originalHome = process.env.HOME
   originalUserProfile = process.env.USERPROFILE
   originalShell = process.env.SHELL
@@ -53,6 +55,7 @@ async function setup() {
   originalAnthropicDefaultSonnetModel = process.env.ANTHROPIC_DEFAULT_SONNET_MODEL
   originalAnthropicDefaultOpusModel = process.env.ANTHROPIC_DEFAULT_OPUS_MODEL
   process.env.CLAUDE_CONFIG_DIR = tmpDir
+  process.env.HJCODE_CONFIG_DIR = tmpDir
   process.env.HOME = tmpDir
   process.env.USERPROFILE = tmpDir
   process.env.SHELL = '/bin/zsh'
@@ -77,6 +80,12 @@ async function teardown() {
     process.env.CLAUDE_CONFIG_DIR = originalConfigDir
   } else {
     delete process.env.CLAUDE_CONFIG_DIR
+  }
+
+  if (originalHjcodeConfigDir !== undefined) {
+    process.env.HJCODE_CONFIG_DIR = originalHjcodeConfigDir
+  } else {
+    delete process.env.HJCODE_CONFIG_DIR
   }
 
   if (originalHome !== undefined) {
@@ -371,7 +380,7 @@ describe('Settings API', () => {
 
     expect(res.status).toBe(200)
     const body = await res.json()
-    expect(body.command).toBe('claude-haha')
+    expect(body.command).toBe('hjcode')
     expect(body.installed).toBe(true)
     expect(body.availableInNewTerminals).toBe(true)
   })
@@ -504,7 +513,7 @@ describe('Models API', () => {
     expect(res.status).toBe(400)
   })
 
-  it('GET /api/models/current should prefer cc-haha managed model over global user model when provider is active', async () => {
+  it('GET /api/models/current should prefer hjcode managed model over global user model when provider is active', async () => {
     const settingsSvc = new SettingsService()
     await settingsSvc.updateUserSettings({ model: 'kimi-k2.6' })
 
@@ -533,7 +542,7 @@ describe('Models API', () => {
     expect(body.model.id).toBe('glm-5-turbo')
   })
 
-  it('PUT /api/models/current should persist to cc-haha managed settings when provider is active', async () => {
+  it('PUT /api/models/current should persist to hjcode managed settings when provider is active', async () => {
     const settingsSvc = new SettingsService()
     const providerSvc = new ProviderService()
     const provider = await providerSvc.addProvider({

@@ -10,7 +10,6 @@
  */
 
 import * as fs from 'fs/promises'
-import * as os from 'os'
 import * as path from 'path'
 import {
   generateCodeVerifier,
@@ -30,6 +29,7 @@ import type {
   SubscriptionType,
 } from '../../services/oauth/types.js'
 import { getOauthConfig } from '../../constants/oauth.js'
+import { getHjcodeAppDir } from '../../utils/envUtils.js'
 
 export type StoredOAuthTokens = {
   accessToken: string
@@ -69,9 +69,7 @@ export class HahaOAuthService {
   }
 
   private getOAuthFilePath(): string {
-    const configDir =
-      process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude')
-    return path.join(configDir, 'cc-haha', 'oauth.json')
+    return path.join(getHjcodeAppDir(), 'oauth.json')
   }
 
   async loadTokens(): Promise<StoredOAuthTokens | null> {

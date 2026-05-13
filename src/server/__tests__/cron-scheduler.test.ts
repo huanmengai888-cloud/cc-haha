@@ -18,6 +18,7 @@ import { CronService, type CronTask } from '../services/cronService.js'
 
 let tmpDir: string
 const originalConfigDir = process.env.CLAUDE_CONFIG_DIR
+const originalHjcodeConfigDir = process.env.HJCODE_CONFIG_DIR
 
 async function createTmpDir(): Promise<string> {
   const dir = path.join(
@@ -162,6 +163,7 @@ describe('CronScheduler', () => {
   beforeEach(async () => {
     tmpDir = await createTmpDir()
     process.env.CLAUDE_CONFIG_DIR = tmpDir
+    process.env.HJCODE_CONFIG_DIR = tmpDir
     cronService = new CronService()
     scheduler = new CronScheduler(cronService)
   })
@@ -172,6 +174,11 @@ describe('CronScheduler', () => {
       process.env.CLAUDE_CONFIG_DIR = originalConfigDir
     } else {
       delete process.env.CLAUDE_CONFIG_DIR
+    }
+    if (originalHjcodeConfigDir) {
+      process.env.HJCODE_CONFIG_DIR = originalHjcodeConfigDir
+    } else {
+      delete process.env.HJCODE_CONFIG_DIR
     }
     await cleanupTmpDir(tmpDir)
   })
@@ -345,23 +352,27 @@ describe('CronScheduler', () => {
   })
 
   it('getRecentRuns should respect limit parameter', async () => {
-    const task = await cronService.createTask({
-      cron: '* * * * *',
+    const logPath = path.join(tmpDir, 'scheduled_tasks_log.json')
+    const fixtureRuns: TaskRun[] = [0, 1, 2].map((index) => ({
+      id: `run-${index}`,
+      taskId: 'limit-task',
+      taskName: 'limit test',
+      startedAt: new Date(Date.now() + index * 1000).toISOString(),
+      completedAt: new Date(Date.now() + index * 1000 + 100).toISOString(),
+      status: 'completed',
       prompt: 'limit test',
-      recurring: true,
-    })
+      exitCode: 0,
+      durationMs: 100,
+    }))
+    await fs.writeFile(
+      logPath,
+      JSON.stringify({ runs: fixtureRuns }, null, 2),
+      'utf-8',
+    )
 
-    // Execute 3 times
-    for (let i = 0; i < 3; i++) {
-      try {
-        await scheduler.executeTask(task)
-      } catch {
-        /* ignore */
-      }
-    }
-
-    const runs = await scheduler.getRecentRuns(2)
-    expect(runs.length).toBeLessThanOrEqual(2)
+    const recentRuns = await scheduler.getRecentRuns(2)
+    expect(recentRuns.length).toBeLessThanOrEqual(2)
+    expect(recentRuns.map((run) => run.id)).toEqual(['run-2', 'run-1'])
   })
 })
 
@@ -374,6 +385,7 @@ describe('Execution log trimming', () => {
   beforeEach(async () => {
     tmpDir = await createTmpDir()
     process.env.CLAUDE_CONFIG_DIR = tmpDir
+    process.env.HJCODE_CONFIG_DIR = tmpDir
     cronService = new CronService()
     scheduler = new CronScheduler(cronService)
   })
@@ -384,6 +396,11 @@ describe('Execution log trimming', () => {
       process.env.CLAUDE_CONFIG_DIR = originalConfigDir
     } else {
       delete process.env.CLAUDE_CONFIG_DIR
+    }
+    if (originalHjcodeConfigDir) {
+      process.env.HJCODE_CONFIG_DIR = originalHjcodeConfigDir
+    } else {
+      delete process.env.HJCODE_CONFIG_DIR
     }
     await cleanupTmpDir(tmpDir)
   })
@@ -442,6 +459,7 @@ describe('Scheduled Tasks API — runs endpoints', () => {
   beforeEach(async () => {
     tmpDir = await createTmpDir()
     process.env.CLAUDE_CONFIG_DIR = tmpDir
+    process.env.HJCODE_CONFIG_DIR = tmpDir
 
     const mod = await import('../api/scheduled-tasks.js')
     handleScheduledTasksApi = mod.handleScheduledTasksApi
@@ -452,6 +470,11 @@ describe('Scheduled Tasks API — runs endpoints', () => {
       process.env.CLAUDE_CONFIG_DIR = originalConfigDir
     } else {
       delete process.env.CLAUDE_CONFIG_DIR
+    }
+    if (originalHjcodeConfigDir) {
+      process.env.HJCODE_CONFIG_DIR = originalHjcodeConfigDir
+    } else {
+      delete process.env.HJCODE_CONFIG_DIR
     }
     await cleanupTmpDir(tmpDir)
   })

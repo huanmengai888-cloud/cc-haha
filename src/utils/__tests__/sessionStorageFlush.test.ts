@@ -11,6 +11,7 @@ import {
 import type { CustomTitleMessage } from '../../types/logs.js'
 
 const originalConfigDir = process.env.CLAUDE_CONFIG_DIR
+const originalHjcodeConfigDir = process.env.HJCODE_CONFIG_DIR
 
 async function createTmpDir(): Promise<string> {
   const dir = path.join(
@@ -27,6 +28,7 @@ describe('sessionStorage flush', () => {
   beforeEach(async () => {
     tmpDir = await createTmpDir()
     process.env.CLAUDE_CONFIG_DIR = tmpDir
+    process.env.HJCODE_CONFIG_DIR = tmpDir
     resetProjectForTesting()
   })
 
@@ -36,6 +38,11 @@ describe('sessionStorage flush', () => {
       delete process.env.CLAUDE_CONFIG_DIR
     } else {
       process.env.CLAUDE_CONFIG_DIR = originalConfigDir
+    }
+    if (originalHjcodeConfigDir === undefined) {
+      delete process.env.HJCODE_CONFIG_DIR
+    } else {
+      process.env.HJCODE_CONFIG_DIR = originalHjcodeConfigDir
     }
     await fs.rm(tmpDir, { recursive: true, force: true }).catch(() => {})
   })

@@ -1,4 +1,4 @@
-# Claude Code 记忆系统文档
+# HJCode 记忆系统文档
 
 > 完整的记忆系统使用指南和实现原理文档
 
@@ -16,7 +16,7 @@
 - **管理操作**：遗忘、忽略、手动编辑、禁用、自定义目录
 - **生命周期**：从学习到注入，新鲜度管理
 
-**适合人群**：所有 Claude Code 用户
+**适合人群**：所有 HJCode 用户
 
 ---
 
@@ -39,7 +39,7 @@
 
 ### [03-autodream.md](./03-autodream.md) — AutoDream 记忆整合
 
-Claude 的"做梦"机制——后台静默整合记忆的深度解析，涵盖：
+HJCode 的"做梦"机制——后台静默整合记忆的深度解析，涵盖：
 
 - **核心概念**：像人类睡眠整理记忆一样，定期回顾多个会话整合知识
 - **五重门控**：功能开关 → 时间门控(24h) → 扫描节流(10min) → 会话门控(5个) → 锁门控
@@ -55,7 +55,7 @@ Claude 的"做梦"机制——后台静默整合记忆的深度解析，涵盖�
 
 ## 🖼️ 配图说明
 
-所有配图采用深色背景（#1a1a2e）+ Claude Code Haha 橙蓝品牌色（#FF7A00）风格，与 Claude Code 官方文档一致。
+所有配图采用深色背景（#1a1a2e）+ HJCode 橙蓝品牌色（#FF7A00）风格。
 
 | 图片 | 说明 | 尺寸 |
 |------|------|------|
@@ -113,9 +113,9 @@ Claude 的"做梦"机制——后台静默整合记忆的深度解析，涵盖�
 
 ## 🔗 相关资源
 
-- [Claude Code Haha 主页](/)
-- [记忆系统源码](https://github.com/NanmiCoder/cc-haha/tree/main/src/memdir/)
-- [自动提取服务](https://github.com/NanmiCoder/cc-haha/tree/main/src/services/extractMemories/)
-- [AutoDream 服务](https://github.com/NanmiCoder/cc-haha/tree/main/src/services/autoDream/)
-- [DreamTask 任务](https://github.com/NanmiCoder/cc-haha/tree/main/src/tasks/DreamTask/)
-- [GitHub Issues](https://github.com/NanmiCoder/cc-haha/issues)
+- [HJCode 主页](/)
+- [记忆系统源码](https://github.com/NanmiCoder/hjcode/tree/main/src/memdir/)
+- [自动提取服务](https://github.com/NanmiCoder/hjcode/tree/main/src/services/extractMemories/)
+- [AutoDream 服务](https://github.com/NanmiCoder/hjcode/tree/main/src/services/autoDream/)
+- [DreamTask 任务](https://github.com/NanmiCoder/hjcode/tree/main/src/tasks/DreamTask/)
+- [GitHub Issues](https://github.com/NanmiCoder/hjcode/issues)

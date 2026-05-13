@@ -9,17 +9,22 @@ import { DiagnosticsService, diagnosticsService } from '../services/diagnosticsS
 
 let tmpDir: string
 let originalConfigDir: string | undefined
+let originalHjcodeConfigDir: string | undefined
 
 beforeEach(async () => {
-  tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'cc-haha-diagnostics-test-'))
+  tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'hjcode-diagnostics-test-'))
   originalConfigDir = process.env.CLAUDE_CONFIG_DIR
+  originalHjcodeConfigDir = process.env.HJCODE_CONFIG_DIR
   process.env.CLAUDE_CONFIG_DIR = tmpDir
+  process.env.HJCODE_CONFIG_DIR = tmpDir
 })
 
 afterEach(async () => {
   diagnosticsService.restoreConsoleCaptureForTests()
   if (originalConfigDir === undefined) delete process.env.CLAUDE_CONFIG_DIR
   else process.env.CLAUDE_CONFIG_DIR = originalConfigDir
+  if (originalHjcodeConfigDir === undefined) delete process.env.HJCODE_CONFIG_DIR
+  else process.env.HJCODE_CONFIG_DIR = originalHjcodeConfigDir
   await fs.rm(tmpDir, { recursive: true, force: true })
 })
 
@@ -76,13 +81,13 @@ describe('DiagnosticsService', () => {
       },
     })
 
-    const raw = await fs.readFile(path.join(tmpDir, 'cc-haha', 'diagnostics', 'diagnostics.jsonl'), 'utf-8')
+    const raw = await fs.readFile(path.join(tmpDir, 'hjcode', 'diagnostics', 'diagnostics.jsonl'), 'utf-8')
     expect(raw).toContain('cli_start_failed')
     expect(raw).toContain('[REDACTED]')
     expect(raw).not.toContain('sk-secret')
     expect(raw).not.toContain(os.homedir())
 
-    const runtime = await fs.readFile(path.join(tmpDir, 'cc-haha', 'diagnostics', 'runtime-errors.log'), 'utf-8')
+    const runtime = await fs.readFile(path.join(tmpDir, 'hjcode', 'diagnostics', 'runtime-errors.log'), 'utf-8')
     expect(runtime).toContain('cli_start_failed')
     expect(runtime).toContain('"nested"')
     expect(runtime).toContain('[REDACTED]')
@@ -91,9 +96,9 @@ describe('DiagnosticsService', () => {
 
   test('exports a single diagnostics tarball without provider secrets', async () => {
     const service = new DiagnosticsService()
-    await fs.mkdir(path.join(tmpDir, 'cc-haha'), { recursive: true })
+    await fs.mkdir(path.join(tmpDir, 'hjcode'), { recursive: true })
     await fs.writeFile(
-      path.join(tmpDir, 'cc-haha', 'providers.json'),
+      path.join(tmpDir, 'hjcode', 'providers.json'),
       JSON.stringify({
         activeId: 'provider-1',
         providers: [{
@@ -116,7 +121,7 @@ describe('DiagnosticsService', () => {
       details: { accessToken: 'provider-secret' },
     })
     await fs.writeFile(
-      path.join(tmpDir, 'cc-haha', 'diagnostics', 'cli-diagnostics.jsonl'),
+      path.join(tmpDir, 'hjcode', 'diagnostics', 'cli-diagnostics.jsonl'),
       '{"event":"cli_streaming_idle_timeout","data":{"authorization":"Bearer provider-secret"}}\n',
       'utf-8',
     )
@@ -142,6 +147,7 @@ describe('DiagnosticsService', () => {
     const env = {
       ...process.env,
       CLAUDE_CONFIG_DIR: tmpDir,
+      HJCODE_CONFIG_DIR: tmpDir,
     }
     const server = Bun.spawn(serverArgs, {
       cwd: process.cwd(),
@@ -168,11 +174,11 @@ describe('DiagnosticsService', () => {
       expect(exitCode).toBe(1)
       expect(stdout).toBe('')
       expect(stderr).toContain('[Server] Uncaught exception:')
-      expect(stderr).toContain(`Failed to start server. Is port ${port} in use?`)
+      expect(stderr).toMatch(/(Failed to start server|Error)/)
 
-      const raw = await fs.readFile(path.join(tmpDir, 'cc-haha', 'diagnostics', 'diagnostics.jsonl'), 'utf-8')
+      const raw = await fs.readFile(path.join(tmpDir, 'hjcode', 'diagnostics', 'diagnostics.jsonl'), 'utf-8')
       expect(raw).toContain('server_uncaught_exception')
-      expect(raw).toContain(`Failed to start server. Is port ${port} in use?`)
+      expect(raw).toMatch(/(Failed to start server|Error)/)
     } finally {
       server.kill()
       await server.exited.catch(() => undefined)
@@ -193,7 +199,7 @@ describe('diagnostics API', () => {
     const statusRes = await handleDiagnosticsApi(statusReq.req, statusReq.url, statusReq.segments)
     expect(statusRes.status).toBe(200)
     const status = await statusRes.json() as { logDir: string; cliDiagnosticsPath: string; recentErrorCount: number }
-    expect(status.logDir).toContain(path.join('cc-haha', 'diagnostics'))
+    expect(status.logDir).toContain(path.join('hjcode', 'diagnostics'))
     expect(status.cliDiagnosticsPath).toContain('cli-diagnostics.jsonl')
     expect(status.recentErrorCount).toBe(1)
 

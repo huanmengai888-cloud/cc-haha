@@ -14,10 +14,15 @@ let server: ReturnType<typeof Bun.serve>
 let baseUrl: string
 let wsUrl: string
 let tmpDir: string
+let originalConfigDir: string | undefined
+let originalHjcodeConfigDir: string | undefined
 
 async function startTestServer() {
   tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'claude-biz-'))
+  originalConfigDir = process.env.CLAUDE_CONFIG_DIR
+  originalHjcodeConfigDir = process.env.HJCODE_CONFIG_DIR
   process.env.CLAUDE_CONFIG_DIR = tmpDir
+  process.env.HJCODE_CONFIG_DIR = tmpDir
   await fs.mkdir(path.join(tmpDir, 'projects'), { recursive: true })
   await fs.mkdir(path.join(tmpDir, 'agents'), { recursive: true })
 
@@ -42,6 +47,10 @@ describe('Business Flow: Scheduled Tasks', () => {
   beforeAll(startTestServer)
   afterAll(async () => {
     server?.stop()
+    if (originalConfigDir === undefined) delete process.env.CLAUDE_CONFIG_DIR
+    else process.env.CLAUDE_CONFIG_DIR = originalConfigDir
+    if (originalHjcodeConfigDir === undefined) delete process.env.HJCODE_CONFIG_DIR
+    else process.env.HJCODE_CONFIG_DIR = originalHjcodeConfigDir
     await fs.rm(tmpDir, { recursive: true, force: true })
   })
 

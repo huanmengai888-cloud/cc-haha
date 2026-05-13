@@ -1,4 +1,4 @@
-# Claude Code Memory System — Implementation Details
+# HJCode Memory System — Implementation Details
 
 > From system prompt injection to background auto-extraction, dissecting every technical detail of the memory system.
 
@@ -358,7 +358,7 @@ When the `TEAMMEM` feature flag is enabled:
 ### Directory Structure
 
 ```
-~/.claude/projects/{hash}/memory/
+~/.hjcode/projects/{hash}/memory/
 ├── MEMORY.md           <- Personal memory index
 ├── user_*.md           <- Personal memories
 └── team/               <- Team shared directory

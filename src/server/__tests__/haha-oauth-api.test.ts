@@ -11,11 +11,14 @@ import { hahaOAuthService } from '../services/hahaOAuthService.js'
 
 let tmpDir: string
 let originalConfigDir: string | undefined
+let originalHjcodeConfigDir: string | undefined
 
 async function setup() {
   tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'haha-oauth-api-test-'))
   originalConfigDir = process.env.CLAUDE_CONFIG_DIR
+  originalHjcodeConfigDir = process.env.HJCODE_CONFIG_DIR
   process.env.CLAUDE_CONFIG_DIR = tmpDir
+  process.env.HJCODE_CONFIG_DIR = tmpDir
 }
 
 async function teardown() {
@@ -23,6 +26,11 @@ async function teardown() {
     delete process.env.CLAUDE_CONFIG_DIR
   } else {
     process.env.CLAUDE_CONFIG_DIR = originalConfigDir
+  }
+  if (originalHjcodeConfigDir === undefined) {
+    delete process.env.HJCODE_CONFIG_DIR
+  } else {
+    process.env.HJCODE_CONFIG_DIR = originalHjcodeConfigDir
   }
   await fs.rm(tmpDir, { recursive: true, force: true })
 }
@@ -122,6 +130,46 @@ describe('GET /api/haha-oauth/status', () => {
 
     expect(res.status).toBe(200)
     expect(await res.json()).toEqual({ loggedIn: false })
+  })
+})
+
+describe('GET /api/haha-oauth/callback', () => {
+  beforeEach(setup)
+  afterEach(teardown)
+
+  test('renders a HJCode success page after completing OAuth', async () => {
+    const originalCompleteSession = hahaOAuthService.completeSession
+    ;(hahaOAuthService as any).completeSession = async (
+      code: string,
+      state: string,
+    ) => {
+      expect(code).toBe('callback-code')
+      expect(state).toBe('callback-state')
+      return {
+        accessToken: 'sk-ant-oat01-callback',
+        refreshToken: null,
+        expiresAt: Date.now() + 3600_000,
+        scopes: ['user:inference'],
+        subscriptionType: 'max',
+      }
+    }
+
+    try {
+      const { req, url, segments } = buildReq(
+        'GET',
+        '/api/haha-oauth/callback?code=callback-code&state=callback-state',
+      )
+
+      const res = await handleHahaOAuthApi(req, url, segments)
+
+      expect(res.status).toBe(200)
+      expect(res.headers.get('Content-Type')).toContain('text/html')
+      const body = await res.text()
+      expect(body).toContain('Login Successful')
+      expect(body).toContain('return to HJCode')
+    } finally {
+      ;(hahaOAuthService as any).completeSession = originalCompleteSession
+    }
   })
 })
 

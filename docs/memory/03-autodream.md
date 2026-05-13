@@ -1,4 +1,4 @@
-# Claude Code 记忆系统 — AutoDream 记忆整合
+# HJCode 记忆系统 — AutoDream 记忆整合
 
 > Claude 会"做梦"——在后台静默回顾近期会话，整合、更新、修剪记忆，就像人类睡眠中整理白天的记忆一样。
 

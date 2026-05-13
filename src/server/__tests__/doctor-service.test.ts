@@ -9,31 +9,36 @@ import { DoctorService } from '../services/doctorService.js'
 let tmpDir: string
 let homeDir: string
 let configDir: string
+let hjcodeConfigDir: string
 let projectRoot: string
 let originalConfigDir: string | undefined
+let originalHjcodeConfigDir: string | undefined
 
 beforeEach(async () => {
   tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'doctor-service-test-'))
   homeDir = path.join(tmpDir, 'home')
   configDir = path.join(homeDir, '.claude')
+  hjcodeConfigDir = path.join(homeDir, '.hjcode')
   projectRoot = path.join(tmpDir, 'workspace', 'demo-project')
   originalConfigDir = process.env.CLAUDE_CONFIG_DIR
+  originalHjcodeConfigDir = process.env.HJCODE_CONFIG_DIR
   process.env.CLAUDE_CONFIG_DIR = configDir
+  process.env.HJCODE_CONFIG_DIR = hjcodeConfigDir
 
-  await fs.mkdir(path.join(configDir, 'projects', 'demo-project'), { recursive: true })
+  await fs.mkdir(path.join(hjcodeConfigDir, 'projects', 'demo-project'), { recursive: true })
   await fs.mkdir(path.join(configDir, 'skills', 'alpha-skill'), { recursive: true })
-  await fs.mkdir(path.join(configDir, 'cc-haha'), { recursive: true })
+  await fs.mkdir(path.join(hjcodeConfigDir, 'hjcode'), { recursive: true })
   await fs.mkdir(path.join(projectRoot, '.claude', 'skills', 'beta-skill'), { recursive: true })
 
   await fs.writeFile(path.join(configDir, 'settings.json'), '{"defaultMode":', 'utf-8')
   await fs.writeFile(path.join(projectRoot, '.claude', 'settings.json'), '{"model":', 'utf-8')
   await fs.writeFile(
-    path.join(configDir, 'projects', 'demo-project', 'session-1.jsonl'),
+    path.join(hjcodeConfigDir, 'projects', 'demo-project', 'session-1.jsonl'),
     '{"type":"message"}\n{bad json}\n',
     'utf-8',
   )
   await fs.writeFile(
-    path.join(configDir, 'cc-haha', 'providers.json'),
+    path.join(hjcodeConfigDir, 'hjcode', 'providers.json'),
     JSON.stringify({ activeId: null, providers: [{ id: 'provider-1' }] }),
     'utf-8',
   )
@@ -52,6 +57,8 @@ beforeEach(async () => {
 afterEach(async () => {
   if (originalConfigDir === undefined) delete process.env.CLAUDE_CONFIG_DIR
   else process.env.CLAUDE_CONFIG_DIR = originalConfigDir
+  if (originalHjcodeConfigDir === undefined) delete process.env.HJCODE_CONFIG_DIR
+  else process.env.HJCODE_CONFIG_DIR = originalHjcodeConfigDir
   await fs.rm(tmpDir, { recursive: true, force: true })
 })
 
@@ -94,7 +101,7 @@ describe('DoctorService', () => {
     expect(projectSettings?.status).toBe('invalid_json')
 
     const sessionJsonl = report.items.find(
-      (item) => item.path === '~/.claude/projects/demo-project/session-1.jsonl',
+      (item) => item.path === '~/.hjcode/projects/demo-project/session-1.jsonl',
     )
     expect(sessionJsonl).toBeDefined()
     expect(sessionJsonl?.protected).toBe(true)
@@ -107,7 +114,7 @@ describe('DoctorService', () => {
         expect.objectContaining({ path: '~/.claude/settings.json', reason: 'protected' }),
         expect.objectContaining({ path: '<project>/.claude/settings.json', reason: 'protected' }),
         expect.objectContaining({
-          path: '~/.claude/projects/demo-project/session-1.jsonl',
+          path: '~/.hjcode/projects/demo-project/session-1.jsonl',
           reason: 'protected',
         }),
       ]),

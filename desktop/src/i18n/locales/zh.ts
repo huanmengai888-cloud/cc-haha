@@ -114,7 +114,7 @@ export const zh: Record<TranslationKey, string> = {
 
   // Settings > Usage
   'settings.activity.title': 'Token 用量',
-  'settings.activity.subtitleLoading': '基于本机 Claude Code CLI 会话记录统计',
+  'settings.activity.subtitleLoading': '基于本机 HJCode CLI 会话记录统计',
   'settings.activity.metric.yesterday': '昨天',
   'settings.activity.metric.today': '今天',
   'settings.activity.metric.last4': '近 4 天',
@@ -139,7 +139,7 @@ export const zh: Record<TranslationKey, string> = {
 
   // Settings > Terminal
   'settings.terminal.title': '终端',
-  'settings.terminal.description': '直接运行宿主机命令，用于安装插件、Skills、MCP 等扩展。桌面端已内置 claude-haha；文档里的 claude <参数> 可替换成 claude-haha <参数>，例如 claude-haha plugin install ... 或 claude-haha mcp add ...',
+  'settings.terminal.description': '直接运行宿主机命令，用于安装插件、Skills、MCP 等扩展。桌面端已内置 hjcode；文档里的 claude <参数> 可替换成 hjcode <参数>，例如 hjcode plugin install ... 或 hjcode mcp add ...',
   'settings.terminal.clear': '清屏',
   'settings.terminal.restart': '重启',
   'settings.terminal.windowTitle': '宿主机 Shell',
@@ -187,7 +187,7 @@ export const zh: Record<TranslationKey, string> = {
   'settings.diagnostics.doctorTitle': 'Doctor',
   'settings.diagnostics.doctorDescription': '用于启动和界面状态问题的安全桌面修复。',
   'settings.diagnostics.doctorProtectedData': '绝不会触碰聊天历史、模型配置、Skills、MCP、IM 或 OAuth。',
-  'settings.diagnostics.doctorSafeKeys': '只会清理：cc-haha-open-tabs、cc-haha-session-runtime、cc-haha-theme、cc-haha-locale 和 cc-haha.persistence.schemaVersion。',
+  'settings.diagnostics.doctorSafeKeys': '只会清理：hjcode-open-tabs、hjcode-session-runtime、hjcode-theme、hjcode-locale 和 hjcode.persistence.schemaVersion。',
   'settings.diagnostics.runDoctor': '运行 Doctor',
   'settings.diagnostics.doctorCompleted': 'Doctor 已执行完成。',
   'settings.diagnostics.doctorPartial': 'Doctor 已完成，但有 {count} 个本地清理项处理失败。',
@@ -270,7 +270,7 @@ export const zh: Record<TranslationKey, string> = {
   'settings.providers.autoCompactWindowRangeError': '范围必须在 16000 到 10000000 之间。',
   'settings.providers.testConnection': '测试连接',
   'settings.providers.settingsJson': '设置 JSON',
-  'settings.providers.settingsJsonDesc': '~/.claude/cc-haha/settings.json — 直接编辑，保存时写入。',
+  'settings.providers.settingsJsonDesc': '~/.hjcode/hjcode/settings.json — 直接编辑，保存时写入。',
   'settings.providers.jsonError': 'JSON 语法错误: {error}',
   'settings.providers.apiFormat': 'API 格式',
   'settings.providers.apiFormatAnthropic': 'Anthropic Messages (原生)',
@@ -303,7 +303,7 @@ export const zh: Record<TranslationKey, string> = {
 
   // Settings > Adapters
   'settings.tab.adapters': 'IM 接入',
-  'settings.adapters.description': '配置即时通讯适配器，通过微信、钉钉、Telegram 或飞书与 Claude Code 对话。',
+  'settings.adapters.description': '配置即时通讯适配器，通过微信、钉钉、Telegram 或飞书与 HJCode 对话。',
   'settings.adapters.telegram': 'Telegram',
   'settings.adapters.feishu': '飞书',
   'settings.adapters.wechat': '微信',
@@ -406,7 +406,7 @@ export const zh: Record<TranslationKey, string> = {
   'settings.mcp.globalOnlyHint': '这个页面只管理全局用户 MCP，以保证速度和清晰度。项目级 MCP 将放到聊天页的斜杠命令体验里。',
   'settings.mcp.form.back': '返回服务列表',
   'settings.mcp.form.createTitle': '连接自定义 MCP',
-  'settings.mcp.form.createHint': '按当前 Claude Code 支持的字段添加一个自定义 MCP 服务。',
+  'settings.mcp.form.createHint': '按当前 HJCode 支持的字段添加一个自定义 MCP 服务。',
   'settings.mcp.form.editTitle': '更新 {name} MCP',
   'settings.mcp.form.editHint': '查看连接信息、保存修改，或直接在桌面端重连这个服务。',
   'settings.mcp.form.transportLocked': '如果你想切换 MCP 服务类型，请先卸载后重新添加。',
@@ -581,7 +581,7 @@ export const zh: Record<TranslationKey, string> = {
   'settings.plugins.scope.managed': '托管',
   'settings.plugins.scope.builtin': '内置',
   'settings.plugins.empty': '暂无已安装插件',
-  'settings.plugins.emptyHint': '先在 Claude Code 里安装插件，桌面端就可以在这里管理。',
+  'settings.plugins.emptyHint': '先在 HJCode 里安装插件，桌面端就可以在这里管理。',
   'settings.plugins.back': '返回列表',
   'settings.plugins.noDescription': '这个插件没有可用描述。',
   'settings.plugins.errorCount': '{count} 个错误',
@@ -626,7 +626,7 @@ export const zh: Record<TranslationKey, string> = {
   // Settings > Computer Use
   'settings.tab.computerUse': 'Computer Use',
   'settings.computerUse.title': 'Computer Use',
-  'settings.computerUse.description': '允许 Claude 截屏、点击、打字并控制你的电脑。需要 Python 3，macOS 上还需要辅助功能权限。',
+  'settings.computerUse.description': '允许 HJCode 截屏、点击、打字并控制你的电脑。需要 Python 3，macOS 上还需要辅助功能权限。',
   'settings.computerUse.enabledToggle': '启用',
   'settings.computerUse.disabledHint': 'Computer Use 已关闭。新会话不会注入 computer-use MCP，也不会把桌面控制工具暴露给 Coding Agent。',
   'settings.computerUse.notSupported': 'Computer Use 仅支持 macOS 和 Windows。',
@@ -710,7 +710,7 @@ export const zh: Record<TranslationKey, string> = {
   'settings.general.notificationsStatusUnsupported': '当前环境不可用',
   'settings.general.notificationsAuthorize': '授权通知',
   'settings.general.notificationsOpenSettings': '打开系统设置',
-  'settings.general.notificationsTestTitle': 'Claude Code Haha 通知已启用',
+  'settings.general.notificationsTestTitle': 'HJCode 通知已启用',
   'settings.general.notificationsTestBody': '后续授权确认和 Agent 回复完成都会通过系统通知提醒。',
   'settings.general.h5AccessTitle': 'H5 访问',
   'settings.general.h5AccessDescription': '在局域网内暴露桌面端 H5 应用。手机通过带 H5 token 的二维码快速连接。',
@@ -772,7 +772,7 @@ export const zh: Record<TranslationKey, string> = {
 
   // ─── Empty Session ──────────────────────────────────────
   'empty.title': '新建会话',
-  'empty.subtitle': '开始一个新的编码会话。Claude 已准备好帮你构建、调试和架构你的项目。',
+  'empty.subtitle': '开始一个新的编码会话。HJCode 已准备好帮你构建、调试和架构你的项目。',
   'empty.placeholder': '随便问点什么...',
   'empty.addFiles': '添加文件或图片',
   'empty.slashCommands': '斜杠命令',
@@ -803,7 +803,7 @@ export const zh: Record<TranslationKey, string> = {
   'repoLaunch.checkedOutWarning': '选中的分支已在其他工作树中检出。直接启动可能会被 Git 阻止；使用“独立工作树”可以避免切换当前目录。',
 
   // ─── Chat Input ──────────────────────────────────────
-  'chat.placeholder': '让 Claude 编辑、调试或解释代码...',
+  'chat.placeholder': '让 HJCode 编辑、调试或解释代码...',
   'chat.placeholderMissing': '此会话指向的工作目录缺失。请新建会话或选择其他项目。',
   'chat.addFiles': '添加文件或图片',
   'chat.workspaceReferencesOnly': '已添加 {count} 个工作区引用',
@@ -945,10 +945,10 @@ export const zh: Record<TranslationKey, string> = {
   'streaming.working': '工作中',
 
   // ─── Permission Dialog ──────────────────────────────────────
-  'permission.allowEditFile': '允许 Claude {toolName} {fileName}？',
-  'permission.allowEditFileGeneric': '允许 Claude {toolName}此文件？',
-  'permission.allowBash': '允许 Claude 执行此命令？',
-  'permission.allowTool': '允许 Claude 使用 {toolName}？',
+  'permission.allowEditFile': '允许 HJCode {toolName} {fileName}？',
+  'permission.allowEditFileGeneric': '允许 HJCode {toolName}此文件？',
+  'permission.allowBash': '允许 HJCode 执行此命令？',
+  'permission.allowTool': '允许 HJCode 使用 {toolName}？',
   'permission.awaitingApproval': '等待审批',
   'permission.responded': '已响应',
   'permission.allow': '允许',

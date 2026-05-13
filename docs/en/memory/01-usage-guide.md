@@ -1,6 +1,6 @@
-# Claude Code Memory System — Usage Guide
+# HJCode Memory System — Usage Guide
 
-> Let Claude Code remember who you are, what you prefer, and what's happening in your project across sessions.
+> Let HJCode remember who you are, what you prefer, and what's happening in your project across sessions.
 
 <p align="center">
 <a href="#1-what-is-the-memory-system">Memory System</a> · <a href="#2-four-memory-types">Four Memory Types</a> · <a href="#3-how-to-trigger-memory-saving">Trigger Saving</a> · <a href="#4-where-are-memories-stored">Storage Location</a> · <a href="#5-how-to-manage-memories">Manage Memories</a> · <a href="#6-memory-lifecycle">Lifecycle</a> · <a href="#7-quick-reference">Quick Reference</a>
@@ -12,7 +12,7 @@
 
 ## 1. What Is the Memory System?
 
-Claude Code's memory system is a **file-based persistent knowledge store** that allows Claude to continuously build understanding of you and your project across multiple conversations.
+HJCode's memory system is a **file-based persistent knowledge store** that allows HJCode to continuously build understanding of you and your project across multiple conversations.
 
 Core principle: **Only remember things that cannot be inferred from the code itself.**
 
@@ -91,7 +91,7 @@ Workflow:
 
 The terminal will display a notification:
 ```
-Memory updated in ~/.claude/projects/.../memory/feedback_testing.md · /memory to edit
+Memory updated in ~/.hjcode/projects/.../memory/feedback_testing.md · /memory to edit
 ```
 
 ### Method 2: Explicit Request
@@ -177,14 +177,14 @@ MEMORY.md is an index, not content. It is **always loaded into context**, with o
 
 ## 5. How to Manage Memories
 
-### Ask Claude to Forget
+### Ask HJCode to Forget
 
 ```
 User: Forget the memory about the merge freeze
 Claude: [Finds and deletes the relevant memory file and index entry]
 ```
 
-### Ask Claude to Ignore Memories
+### Ask HJCode to Ignore Memories
 
 ```
 User: Ignore memories, start from scratch
@@ -193,7 +193,7 @@ Claude: [Does not use any memory content in this conversation]
 
 ### Manual Editing
 
-Directly edit files under `~/.claude/projects/{hash}/memory/`, or use the `/memory` command.
+Directly edit files under `~/.hjcode/projects/{hash}/memory/`, or use the `/memory` command.
 
 ### Disable Automatic Memory
 
@@ -205,11 +205,11 @@ Directly edit files under `~/.claude/projects/{hash}/memory/`, or use the `/memo
 
 ### Custom Memory Directory
 
-Set in `~/.claude/settings.json`:
+Set in your user `settings.json`:
 
 ```json
 {
-  "autoMemoryDirectory": "~/my-claude-memories"
+  "autoMemoryDirectory": "~/my-hjcode-memories"
 }
 ```
 
@@ -245,7 +245,7 @@ New information learned during conversation
 
 ### AutoDream -- "Dreaming" to Organize Memories
 
-Claude Code has a hidden **AutoDream** feature, analogous to how the human brain organizes memories during sleep. When the following conditions are met, Claude silently launches a "dreaming" sub-agent in the background:
+HJCode has a hidden **AutoDream** feature, analogous to how the human brain organizes memories during sleep. When the following conditions are met, HJCode silently launches a "dreaming" sub-agent in the background:
 
 - At least **>= 24 hours** since the last consolidation
 - At least **>= 5 sessions** accumulated in the interim
@@ -266,12 +266,12 @@ For a detailed technical analysis, see [AutoDream Memory Consolidation](./03-aut
 
 | Action | Method |
 |--------|--------|
-| Ask Claude to remember | "Remember: this project uses bun, not npm" |
-| Ask Claude to forget | "Forget the memory about XXX" |
+| Ask HJCode to remember | "Remember: this project uses bun, not npm" |
+| Ask HJCode to forget | "Forget the memory about XXX" |
 | Edit memories | `/memory` command |
 | Review and organize | `/remember` command |
 | Ignore memories | "Ignore memories" / "Don't use memories" |
 | Disable auto-memory | `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` |
 | Disable AutoDream | Set `"autoDreamEnabled": false` in `settings.json` |
 | Manually consolidate memories | `/dream` command |
-| View memory directory | `~/.claude/projects/{hash}/memory/` |
+| View memory directory | `~/.hjcode/projects/{hash}/memory/` |

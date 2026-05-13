@@ -6,18 +6,24 @@ import { describe, test, expect, beforeEach, afterEach } from 'bun:test'
 import * as fs from 'fs/promises'
 import * as path from 'path'
 import * as os from 'os'
-import { handleHahaOpenAIOAuthApi } from '../api/haha-openai-oauth.js'
+import {
+  handleHahaOpenAIOAuthApi,
+  handleHahaOpenAIOAuthCallback,
+} from '../api/haha-openai-oauth.js'
 import { hahaOpenAIOAuthService } from '../services/hahaOpenAIOAuthService.js'
 
 let tmpDir: string
 let originalConfigDir: string | undefined
+let originalHjcodeConfigDir: string | undefined
 
 async function setup() {
   tmpDir = await fs.mkdtemp(
     path.join(os.tmpdir(), 'haha-openai-oauth-api-test-'),
   )
   originalConfigDir = process.env.CLAUDE_CONFIG_DIR
+  originalHjcodeConfigDir = process.env.HJCODE_CONFIG_DIR
   process.env.CLAUDE_CONFIG_DIR = tmpDir
+  process.env.HJCODE_CONFIG_DIR = tmpDir
 }
 
 async function teardown() {
@@ -25,6 +31,11 @@ async function teardown() {
     delete process.env.CLAUDE_CONFIG_DIR
   } else {
     process.env.CLAUDE_CONFIG_DIR = originalConfigDir
+  }
+  if (originalHjcodeConfigDir === undefined) {
+    delete process.env.HJCODE_CONFIG_DIR
+  } else {
+    process.env.HJCODE_CONFIG_DIR = originalHjcodeConfigDir
   }
   await fs.rm(tmpDir, { recursive: true, force: true })
 }
@@ -135,6 +146,46 @@ describe('GET /api/haha-openai-oauth', () => {
 
     expect(res.status).toBe(200)
     expect(await res.json()).toEqual({ loggedIn: false })
+  })
+})
+
+describe('GET /callback/openai', () => {
+  beforeEach(setup)
+  afterEach(teardown)
+
+  test('renders a HJCode success page after completing OAuth', async () => {
+    const originalCompleteSession = hahaOpenAIOAuthService.completeSession
+    ;(hahaOpenAIOAuthService as any).completeSession = async (
+      code: string,
+      state: string,
+    ) => {
+      expect(code).toBe('callback-code')
+      expect(state).toBe('callback-state')
+      return {
+        accessToken: 'openai-access-token-callback',
+        refreshToken: null,
+        expiresAt: Date.now() + 3600_000,
+        email: 'test@example.com',
+        accountId: 'acct_callback',
+      }
+    }
+
+    try {
+      const res = await handleHahaOpenAIOAuthCallback(
+        new URL(
+          'http://localhost:3456/callback/openai?code=callback-code&state=callback-state',
+        ),
+      )
+
+      expect(res.status).toBe(200)
+      expect(res.headers.get('Content-Type')).toContain('text/html')
+      const body = await res.text()
+      expect(body).toContain('OpenAI Login Successful')
+      expect(body).toContain('return to HJCode')
+    } finally {
+      ;(hahaOpenAIOAuthService as any).completeSession =
+        originalCompleteSession
+    }
   })
 })
 

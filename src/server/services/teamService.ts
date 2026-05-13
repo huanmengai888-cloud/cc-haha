@@ -3,8 +3,8 @@
  *
  * Team 配置存储在 ~/.claude/teams/{name}/config.json
  * 成员 transcript 存储为 JSONL 文件:
- *   - 有 sessionId 的成员: ~/.claude/projects/{project}/{sessionId}.jsonl
- *   - in-process 成员 (无 sessionId): ~/.claude/projects/{project}/{leadSessionId}/subagents/agent-*.jsonl
+ *   - 有 sessionId 的成员: ~/.hjcode/projects/{project}/{sessionId}.jsonl
+ *   - in-process 成员 (无 sessionId): ~/.hjcode/projects/{project}/{leadSessionId}/subagents/agent-*.jsonl
  * 成员发现: config.json + inboxes/ 目录 (解决并发写入丢失成员的问题)
  */
 
@@ -13,6 +13,7 @@ import * as path from 'path'
 import * as os from 'os'
 import { ApiError } from '../middleware/errorHandler.js'
 import { writeToMailbox } from '../../utils/teammateMailbox.js'
+import { getHjcodeProjectsDir } from '../../utils/envUtils.js'
 
 // ─── Types ─────────────────────────────────────────────────────────────────
 
@@ -89,7 +90,7 @@ export class TeamService {
   }
 
   private getProjectsDir(): string {
-    return path.join(this.getConfigDir(), 'projects')
+    return getHjcodeProjectsDir()
   }
 
   // ── List all teams ──────────────────────────────────────────────────────
@@ -410,7 +411,7 @@ export class TeamService {
     return [...discovered]
   }
 
-  /** Search ~/.claude/projects/ for a JSONL file matching the sessionId. */
+  /** Search ~/.hjcode/projects/ for a JSONL file matching the sessionId. */
   private async findTranscriptFile(
     sessionId: string,
   ): Promise<string | null> {
@@ -443,7 +444,7 @@ export class TeamService {
 
   /**
    * Search subagents directory for a specific member's transcript.
-   * Path: ~/.claude/projects/{project}/{leadSessionId}/subagents/agent-*.jsonl
+   * Path: ~/.hjcode/projects/{project}/{leadSessionId}/subagents/agent-*.jsonl
    *
    * Matches by reading the first user message and checking for the member name
    * in the `<teammate-message>` content (e.g., "你是 **security-reviewer**").

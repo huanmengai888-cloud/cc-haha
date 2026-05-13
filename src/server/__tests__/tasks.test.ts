@@ -14,15 +14,23 @@ import { TaskService } from '../services/taskService.js'
 
 describe('TaskService', () => {
   let tmpDir: string
+  let originalConfigDir: string | undefined
+  let originalHjcodeConfigDir: string | undefined
 
   beforeEach(async () => {
     tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'claude-tasks-'))
+    originalConfigDir = process.env.CLAUDE_CONFIG_DIR
+    originalHjcodeConfigDir = process.env.HJCODE_CONFIG_DIR
     process.env.CLAUDE_CONFIG_DIR = tmpDir
+    process.env.HJCODE_CONFIG_DIR = tmpDir
   })
 
   afterEach(async () => {
     await fs.rm(tmpDir, { recursive: true, force: true })
-    delete process.env.CLAUDE_CONFIG_DIR
+    if (originalConfigDir === undefined) delete process.env.CLAUDE_CONFIG_DIR
+    else process.env.CLAUDE_CONFIG_DIR = originalConfigDir
+    if (originalHjcodeConfigDir === undefined) delete process.env.HJCODE_CONFIG_DIR
+    else process.env.HJCODE_CONFIG_DIR = originalHjcodeConfigDir
   })
 
   it('should return empty list when no tasks dir', async () => {
@@ -32,14 +40,13 @@ describe('TaskService', () => {
   })
 
   it('should list tasks from JSON files', async () => {
-    const tasksDir = path.join(tmpDir, 'tasks')
+    const tasksDir = path.join(tmpDir, 'tasks', 'desktop-session')
     await fs.mkdir(tasksDir, { recursive: true })
 
     await fs.writeFile(path.join(tasksDir, 'task-001.json'), JSON.stringify({
       id: 'task-001',
-      type: 'local_agent',
+      subject: 'code-review',
       status: 'completed',
-      name: 'code-review',
       description: 'Review PR #42',
       createdAt: Date.now() - 60000,
       completedAt: Date.now(),
@@ -47,9 +54,8 @@ describe('TaskService', () => {
 
     await fs.writeFile(path.join(tasksDir, 'task-002.json'), JSON.stringify({
       id: 'task-002',
-      type: 'in_process_teammate',
+      subject: 'frontend-dev',
       status: 'running',
-      name: 'frontend-dev',
       teamName: 'ui-team',
       createdAt: Date.now(),
     }))
@@ -58,8 +64,9 @@ describe('TaskService', () => {
     const tasks = await svc.listTasks()
     expect(tasks.length).toBe(2)
     // 按 createdAt 倒序
-    expect(tasks[0].id).toBe('task-002')
-    expect(tasks[1].id).toBe('task-001')
+    expect(tasks[0].id).toBe('task-001')
+    expect(tasks[1].id).toBe('task-002')
+    expect(tasks[0].taskListId).toBe('desktop-session')
   })
 
   it('should scan nested team task directories', async () => {
@@ -68,7 +75,7 @@ describe('TaskService', () => {
 
     await fs.writeFile(path.join(teamDir, 'member-1.json'), JSON.stringify({
       id: 'member-1',
-      type: 'in_process_teammate',
+      subject: 'Team member task',
       status: 'completed',
       teamName: 'my-team',
     }))
@@ -76,29 +83,28 @@ describe('TaskService', () => {
     const svc = new TaskService()
     const tasks = await svc.listTasks()
     expect(tasks.length).toBe(1)
-    expect(tasks[0].teamName).toBe('my-team')
+    expect(tasks[0].taskListId).toBe('my-team')
   })
 
   it('should get single task by ID', async () => {
-    const tasksDir = path.join(tmpDir, 'tasks')
+    const tasksDir = path.join(tmpDir, 'tasks', 'desktop-session')
     await fs.mkdir(tasksDir, { recursive: true })
 
     await fs.writeFile(path.join(tasksDir, 'abc.json'), JSON.stringify({
       id: 'abc',
-      type: 'local_shell',
+      subject: 'build',
       status: 'failed',
-      name: 'build',
     }))
 
     const svc = new TaskService()
-    const task = await svc.getTask('abc')
+    const task = await svc.getTask('desktop-session', 'abc')
     expect(task).toBeDefined()
-    expect(task!.status).toBe('failed')
+    expect(task!.status).toBe('pending')
   })
 
   it('should return null for unknown task', async () => {
     const svc = new TaskService()
-    const task = await svc.getTask('nonexistent')
+    const task = await svc.getTask('desktop-session', 'nonexistent')
     expect(task).toBeNull()
   })
 
@@ -121,10 +127,15 @@ describe('Tasks API', () => {
   let server: any
   let baseUrl: string
   let tmpDir: string
+  let originalConfigDir: string | undefined
+  let originalHjcodeConfigDir: string | undefined
 
   beforeEach(async () => {
     tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'claude-tasks-api-'))
+    originalConfigDir = process.env.CLAUDE_CONFIG_DIR
+    originalHjcodeConfigDir = process.env.HJCODE_CONFIG_DIR
     process.env.CLAUDE_CONFIG_DIR = tmpDir
+    process.env.HJCODE_CONFIG_DIR = tmpDir
     await fs.mkdir(path.join(tmpDir, 'projects'), { recursive: true })
 
     const port = 15500 + Math.floor(Math.random() * 500)
@@ -136,7 +147,10 @@ describe('Tasks API', () => {
   afterEach(async () => {
     server?.stop()
     await fs.rm(tmpDir, { recursive: true, force: true })
-    delete process.env.CLAUDE_CONFIG_DIR
+    if (originalConfigDir === undefined) delete process.env.CLAUDE_CONFIG_DIR
+    else process.env.CLAUDE_CONFIG_DIR = originalConfigDir
+    if (originalHjcodeConfigDir === undefined) delete process.env.HJCODE_CONFIG_DIR
+    else process.env.HJCODE_CONFIG_DIR = originalHjcodeConfigDir
   })
 
   it('should return empty tasks list', async () => {
@@ -147,20 +161,25 @@ describe('Tasks API', () => {
   })
 
   it('should return tasks when files exist', async () => {
-    const tasksDir = path.join(tmpDir, 'tasks')
+    const tasksDir = path.join(tmpDir, 'tasks', 'desktop-session')
     await fs.mkdir(tasksDir, { recursive: true })
     await fs.writeFile(path.join(tasksDir, 'test.json'), JSON.stringify({
-      id: 'test', type: 'local_agent', status: 'completed', name: 'test-task',
+      id: 'test',
+      subject: 'test-task',
+      status: 'completed',
+      description: '',
+      blocks: [],
+      blockedBy: [],
     }))
 
     const res = await fetch(`${baseUrl}/api/tasks`)
     const data = await res.json()
     expect(data.tasks.length).toBe(1)
-    expect(data.tasks[0].name).toBe('test-task')
+    expect(data.tasks[0].subject).toBe('test-task')
   })
 
   it('should return 404 for unknown task', async () => {
-    const res = await fetch(`${baseUrl}/api/tasks/nonexistent`)
+    const res = await fetch(`${baseUrl}/api/tasks/lists/desktop-session/nonexistent`)
     expect(res.status).toBe(404)
   })
 

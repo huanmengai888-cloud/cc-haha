@@ -12,6 +12,7 @@ import { CronService } from '../services/cronService.js'
 import { ProviderService } from '../services/providerService.js'
 
 const originalConfigDir = process.env.CLAUDE_CONFIG_DIR
+const originalHjcodeConfigDir = process.env.HJCODE_CONFIG_DIR
 const originalPath = process.env.PATH
 const originalClaudeCliPath = process.env.CLAUDE_CLI_PATH
 const originalClaudeAppRoot = process.env.CLAUDE_APP_ROOT
@@ -51,6 +52,11 @@ function restoreEnv(): void {
   } else {
     delete process.env.CLAUDE_CONFIG_DIR
   }
+  if (originalHjcodeConfigDir) {
+    process.env.HJCODE_CONFIG_DIR = originalHjcodeConfigDir
+  } else {
+    delete process.env.HJCODE_CONFIG_DIR
+  }
   if (originalPath) {
     process.env.PATH = originalPath
   } else {
@@ -89,6 +95,7 @@ describe('cron scheduler launcher resolution', () => {
   beforeEach(async () => {
     tmpDir = await createTmpDir()
     process.env.CLAUDE_CONFIG_DIR = path.join(tmpDir, 'config')
+    process.env.HJCODE_CONFIG_DIR = path.join(tmpDir, 'config')
   })
 
   afterEach(async () => {

@@ -2,7 +2,11 @@ import * as fs from 'node:fs/promises'
 import * as os from 'node:os'
 import * as path from 'node:path'
 import type { Dirent } from 'node:fs'
-import { getClaudeConfigHomeDir } from '../../utils/envUtils.js'
+import {
+  getClaudeConfigHomeDir,
+  getHjcodeAppDir,
+  getHjcodeProjectsDir,
+} from '../../utils/envUtils.js'
 import { diagnosticsService } from './diagnosticsService.js'
 
 export type DoctorItemKind = 'json' | 'jsonl' | 'directory'
@@ -83,12 +87,16 @@ type DoctorTarget = {
 
 export class DoctorService {
   private readonly configDir: string
+  private readonly hjcodeAppDir: string
+  private readonly hjcodeProjectsDir: string
   private readonly homeDir: string
   private readonly projectRoot?: string
   private readonly usesConfigDirOverride: boolean
 
   constructor(options: DoctorServiceOptions = {}) {
     this.configDir = options.configDir || getClaudeConfigHomeDir()
+    this.hjcodeAppDir = getHjcodeAppDir()
+    this.hjcodeProjectsDir = getHjcodeProjectsDir()
     this.homeDir = options.homeDir || inferHomeDir(this.configDir)
     this.projectRoot = options.projectRoot
     this.usesConfigDirOverride = Boolean(options.configDir || process.env.CLAUDE_CONFIG_DIR)
@@ -161,16 +169,16 @@ export class DoctorService {
     const targets: DoctorTarget[] = [
       this.jsonTarget('user-settings', 'User settings', 'user', path.join(this.configDir, 'settings.json')),
       this.jsonTarget(
-        'cc-haha-providers',
+        'hjcode-providers',
         'Managed providers',
         'user',
-        path.join(this.configDir, 'cc-haha', 'providers.json'),
+        path.join(this.hjcodeAppDir, 'providers.json'),
       ),
       this.jsonTarget(
-        'cc-haha-settings',
+        'hjcode-settings',
         'Managed provider settings',
         'user',
-        path.join(this.configDir, 'cc-haha', 'settings.json'),
+        path.join(this.hjcodeAppDir, 'settings.json'),
       ),
       this.jsonTarget('adapters', 'Adapters config', 'user', path.join(this.configDir, 'adapters.json')),
       this.jsonTarget(
@@ -189,12 +197,12 @@ export class DoctorService {
         path.join(this.configDir, 'cowork_plugins'),
       ),
       this.jsonTarget('user-mcp', 'User MCP config', 'user', this.getUserMcpConfigPath()),
-      this.jsonTarget('oauth', 'OAuth tokens', 'user', path.join(this.configDir, 'cc-haha', 'oauth.json')),
+      this.jsonTarget('oauth', 'OAuth tokens', 'user', path.join(this.hjcodeAppDir, 'oauth.json')),
       this.jsonTarget(
         'openai-oauth',
         'OpenAI OAuth tokens',
         'user',
-        path.join(this.configDir, 'cc-haha', 'openai-oauth.json'),
+        path.join(this.hjcodeAppDir, 'openai-oauth.json'),
       ),
     ]
 
@@ -221,12 +229,12 @@ export class DoctorService {
       )
     }
 
-    const sessionFiles = await this.listJsonlFiles(path.join(this.configDir, 'projects'))
+    const sessionFiles = await this.listJsonlFiles(this.hjcodeProjectsDir)
     for (const filePath of sessionFiles) {
-      const relativePath = toPosix(path.relative(this.configDir, filePath))
+      const relativePath = toPosix(path.relative(this.hjcodeProjectsDir, filePath))
       targets.push(
         this.jsonlTarget(
-          `session-jsonl:${relativePath}`,
+          `session-jsonl:projects/${relativePath}`,
           'Session transcript',
           'user',
           filePath,
@@ -378,6 +386,12 @@ export class DoctorService {
     if (isWithinRoot(filePath, this.configDir)) {
       return this.withAlias('~/.claude', filePath, this.configDir)
     }
+    if (isWithinRoot(filePath, this.hjcodeAppDir)) {
+      return this.withAlias('~/.hjcode/hjcode', filePath, this.hjcodeAppDir)
+    }
+    if (isWithinRoot(filePath, this.hjcodeProjectsDir)) {
+      return this.withAlias('~/.hjcode/projects', filePath, this.hjcodeProjectsDir)
+    }
     if (isWithinRoot(filePath, this.homeDir)) {
       return this.withAlias('~', filePath, this.homeDir)
     }
@@ -389,6 +403,8 @@ export class DoctorService {
     const replacements: Array<[string | undefined, string]> = [
       [this.projectRoot, '<project>'],
       [this.configDir, '~/.claude'],
+      [this.hjcodeAppDir, '~/.hjcode/hjcode'],
+      [this.hjcodeProjectsDir, '~/.hjcode/projects'],
       [this.homeDir, '~'],
     ]
 
