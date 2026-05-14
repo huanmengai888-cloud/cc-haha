@@ -1,11 +1,16 @@
 [package]
-name = "claude-code-desktop"
+name = "hjcode-desktop"
 version = "0.2.6"
 edition = "2021"
+default-run = "HJCode"
 
 [lib]
-name = "claude_code_desktop_lib"
+name = "hjcode_desktop_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
+
+[[bin]]
+name = "HJCode"
+path = "src/main.rs"
 
 [build-dependencies]
 tauri-build = { version = "=2.5.6", features = [] }
